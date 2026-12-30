@@ -1,4 +1,6 @@
 import '@fontsource/henny-penny/latin-400.css'
+import '@fontsource/pt-serif/400.css'
+import '@fontsource/pt-serif/700.css'
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider } from '@mui/material/styles'
 import { StrictMode } from 'react'

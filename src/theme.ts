@@ -21,6 +21,9 @@ export const theme = createTheme({
     background: { default: LIGHT_BLUE },
   },
   typography: {
+    fontFamily: '"PT Serif", Georgia, serif',
+    // PT Serif has no 500 weight
+    fontWeightMedium: 700,
     h1: { ...DISPLAY_FONT, fontSize: '2.125rem', lineHeight: 1.2 },
   },
   components: {
