@@ -8,6 +8,7 @@ import {
   type Icon,
 } from '@phosphor-icons/react'
 import { Link, useLocation } from 'react-router'
+import { NEW_CRY_FORM_ID } from '../newCryForm'
 import { DISPLAY_FONT, GRADIENT_BOTTOM } from '../theme'
 import { Drop, DROP_MASK } from './Drop'
 
@@ -61,16 +62,16 @@ function NavItem({ label, path, icon: ItemIcon }: NavItemProps) {
   )
 }
 
+/** Opens the new cry page. On that page it saves the form instead. */
 function NewCryButton() {
   const active = useLocation().pathname === '/new-cry'
 
   return (
     <Box sx={{ position: 'relative' }}>
       <ButtonBase
-        component={Link}
-        to="/new-cry"
-        aria-label="New cry"
-        aria-current={active ? 'page' : undefined}
+        {...(active
+          ? { type: 'submit', form: NEW_CRY_FORM_ID, 'aria-label': 'Save cry' }
+          : { component: Link, to: '/new-cry', 'aria-label': 'New cry' })}
         sx={{
           position: 'absolute',
           top: -DROP_OVERHANG,
@@ -112,7 +113,7 @@ export function BottomBar() {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr 110px 1fr 1fr',
+          gridTemplateColumns: '1fr 1fr 90px 1fr 1fr',
           maxWidth: 'sm',
           mx: 'auto',
         }}
