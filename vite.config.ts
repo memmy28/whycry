@@ -1,0 +1,41 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
+      manifest: {
+        id: '/',
+        name: 'WHYCRY',
+        short_name: 'WHYCRY',
+        description: 'Track when and why you cry.',
+        lang: 'en',
+        start_url: '/',
+        display: 'standalone',
+        // Keep in sync with src/theme.ts and index.html
+        theme_color: '#3f6fb5',
+        background_color: '#ffffff',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'maskable-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        // Firebase Hosting serves the Google sign-in handler under /__/,
+        // so the service worker must not answer those URLs with the app.
+        navigateFallbackDenylist: [/^\/__\//],
+      },
+    }),
+  ],
+})

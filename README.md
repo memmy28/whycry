@@ -1,1 +1,23 @@
 # WHYCRY
+
+A PWA to track when and why you cry. Built with React, TypeScript, Vite, MUI and Phosphor Icons.
+
+## Development
+
+```sh
+npm install
+npm run dev
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the build locally (including the service worker) |
+| `npm run lint` | Lint with oxlint |
+| `npm run generate-icons` | Regenerate the app icons from `public/favicon.svg` |
+
+## Firebase
+
+Copy `.env.example` to `.env.local` and fill in the values of your Firebase web app.
+Until then, "Sign in with Google" signs you in as a local dev user on the dev server. In a build, sign-in fails without these values.
