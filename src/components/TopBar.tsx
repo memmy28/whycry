@@ -1,5 +1,6 @@
 import AppBar from '@mui/material/AppBar'
 import Typography from '@mui/material/Typography'
+import { DISPLAY_FONT } from '../theme'
 
 export function TopBar() {
   return (
@@ -7,14 +8,14 @@ export function TopBar() {
       <Typography
         component="div"
         sx={{
+          ...DISPLAY_FONT,
           color: 'secondary.main',
           fontSize: '2rem',
-          fontWeight: 700,
           lineHeight: '72px',
           textAlign: 'center',
         }}
       >
-        WHYCRY
+        WhyCry
       </Typography>
     </AppBar>
   )

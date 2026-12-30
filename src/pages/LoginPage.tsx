@@ -30,8 +30,8 @@ export function LoginPage() {
       spacing={3}
       sx={{ minHeight: '100dvh', alignItems: 'center', justifyContent: 'center', p: 3 }}
     >
-      <Typography variant="h3" component="h1">
-        WHYCRY
+      <Typography variant="h1" sx={{ fontSize: '3rem' }}>
+        WhyCry
       </Typography>
       <Button
         variant="contained"

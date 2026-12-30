@@ -4,12 +4,11 @@ import {
   ChartBarIcon,
   GearSixIcon,
   HouseIcon,
-  PlusIcon,
   UserIcon,
   type Icon,
 } from '@phosphor-icons/react'
 import { Link, useLocation } from 'react-router'
-import { GRADIENT_BOTTOM } from '../theme'
+import { DISPLAY_FONT, GRADIENT_BOTTOM } from '../theme'
 import { Drop, DROP_MASK } from './Drop'
 
 /** Height below the line, without the safe area. */
@@ -82,9 +81,12 @@ function NewCryButton() {
         }}
       >
         <Drop color="primary" sx={{ width: 78 }} />
-        <Box sx={{ position: 'absolute', display: 'flex', bottom: 28 }}>
-          {/* The stroke makes it thicker than the boldest Phosphor weight. */}
-          <PlusIcon size={34} weight="bold" stroke="currentColor" strokeWidth={10} />
+        <Box
+          component="span"
+          // The font draws its "+" high in the line; this offset centers it by eye
+          sx={{ ...DISPLAY_FONT, position: 'absolute', bottom: 10, fontSize: 56, lineHeight: 1 }}
+        >
+          +
         </Box>
       </ButtonBase>
     </Box>

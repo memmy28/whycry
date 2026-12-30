@@ -1,4 +1,4 @@
-# WHYCRY
+# WhyCry
 
 A PWA to track when and why you cry. Built with React, TypeScript, Vite, MUI and Phosphor Icons.
 

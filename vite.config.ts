@@ -10,8 +10,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
         id: '/',
-        name: 'WHYCRY',
-        short_name: 'WHYCRY',
+        name: 'WhyCry',
+        short_name: 'WhyCry',
         description: 'Track when and why you cry.',
         lang: 'en',
         start_url: '/',
@@ -32,6 +32,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         // Firebase Hosting serves the Google sign-in handler under /__/,
         // so the service worker must not answer those URLs with the app.
         navigateFallbackDenylist: [/^\/__\//],

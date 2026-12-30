@@ -6,6 +6,12 @@ const LIGHT_BLUE = '#c8e4ee'
 const GRADIENT_TOP = '#7794b6'
 export const GRADIENT_BOTTOM = '#dffaff'
 
+/** Only has weight 400; anything bolder would be faked by the browser. */
+export const DISPLAY_FONT = {
+  fontFamily: '"Henny Penny", system-ui, sans-serif',
+  fontWeight: 400,
+}
+
 export const theme = createTheme({
   palette: {
     primary: { main: DARK_BLUE, contrastText: '#ffffff' },
@@ -15,7 +21,7 @@ export const theme = createTheme({
     background: { default: LIGHT_BLUE },
   },
   typography: {
-    h1: { fontSize: '2.125rem', fontWeight: 900, lineHeight: 1.2 },
+    h1: { ...DISPLAY_FONT, fontSize: '2.125rem', lineHeight: 1.2 },
   },
   components: {
     MuiCssBaseline: {
