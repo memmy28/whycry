@@ -10,7 +10,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { InfoIcon } from '@phosphor-icons/react'
 import dayjs from 'dayjs'
 import 'dayjs/locale/en-gb'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { ChoiceGroup } from '../components/ChoiceGroup'
@@ -28,7 +28,8 @@ import {
   type CryTime,
 } from '../cries/cry'
 import { addReason, getKnownReasons } from '../cries/reasons'
-import { addCry, getCries, getPreferences, updatePreferences } from '../cries/storage'
+import { addCry, updatePreferences } from '../cries/storage'
+import { useUserData } from '../cries/UserDataContext'
 import { NEW_CRY_FORM_ID } from '../newCryForm'
 
 const SAVE_HINT_DELAY_MS = 20_000
@@ -48,8 +49,8 @@ const DROP_WIDTHS: Record<CryLevel, number> = { teary: 32, light: 46, medium: 58
 export function NewCryPage() {
   const uid = useAuth().user!.uid
   const navigate = useNavigate()
-  const [knownReasons] = useState(() => getKnownReasons(getCries(uid)))
-  const [preferences] = useState(() => getPreferences(uid))
+  const { cries, preferences } = useUserData()
+  const knownReasons = useMemo(() => getKnownReasons(cries), [cries])
 
   const [date, setDate] = useState(() => dayjs())
   const [time, setTime] = useState<CryTime | null>(() => getCryTimeAt(dayjs().hour()))
@@ -64,6 +65,8 @@ export function NewCryPage() {
   const [levelInfoOpen, setLevelInfoOpen] = useState(false)
   const [saveHintOpen, setSaveHintOpen] = useState(false)
   const levelRef = useRef<HTMLDivElement>(null)
+  /** Keeps a second tap on "+" from saving the cry twice. */
+  const savingRef = useRef(false)
 
   const levels = CRY_LEVELS.filter(({ value }) => value !== 'teary' || preferences.logTearyEyes)
 
@@ -76,15 +79,18 @@ export function NewCryPage() {
     return () => clearTimeout(timer)
   }, [complete, preferences.showSaveHint])
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
+    if (savingRef.current) return
     if (level === undefined) {
       setLevelMissing(true)
       levelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
+    savingRef.current = true
+    setSaveFailed(false)
     try {
-      addCry(uid, {
+      await addCry(uid, {
         date: date.format('YYYY-MM-DD'),
         time,
         level,
@@ -96,6 +102,7 @@ export function NewCryPage() {
     } catch (error) {
       console.error(error)
       setSaveFailed(true)
+      savingRef.current = false
       return
     }
     navigate('/', { state: { message: 'Cry added' } })
@@ -237,7 +244,7 @@ export function NewCryPage() {
         open={saveHintOpen}
         onClose={(dontShowAgain) => {
           setSaveHintOpen(false)
-          if (dontShowAgain) updatePreferences(uid, { showSaveHint: false })
+          if (dontShowAgain) updatePreferences(uid, { showSaveHint: false }).catch(console.error)
         }}
       />
     </>

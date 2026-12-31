@@ -6,11 +6,11 @@ import {
 } from 'firebase/auth'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { auth } from '../firebase'
-import { AuthContext, type AppUser, type AuthContextValue } from './AuthContext'
+import { AuthContext, DEV_USER_UID, type AppUser, type AuthContextValue } from './AuthContext'
 
 /** Stands in for a Google account in development until Firebase is set up. */
 const DEV_USER: AppUser = {
-  uid: 'dev-user',
+  uid: DEV_USER_UID,
   displayName: 'Dev User',
   email: null,
   photoURL: null,

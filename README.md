@@ -20,4 +20,6 @@ npm run dev
 ## Firebase
 
 Copy `.env.example` to `.env.local` and fill in the values of your Firebase web app.
-Until then, "Sign in with Google" signs you in as a local dev user on the dev server. In a build, sign-in fails without these values.
+Cries and preferences are stored in Cloud Firestore. [firestore.rules](firestore.rules) only lets users access their own data. Publish changes to it with `npx firebase-tools deploy --only firestore:rules --project <project-id>`.
+
+Without these values, "Sign in with Google" signs you in as a local dev user on the dev server, with the data kept in the browser. In a build, sign-in fails without these values.

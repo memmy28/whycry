@@ -1,5 +1,8 @@
 import { createContext, useContext } from 'react'
 
+/** The local user that stands in for a Google account until Firebase is set up. */
+export const DEV_USER_UID = 'dev-user'
+
 export interface AppUser {
   uid: string
   displayName: string | null
