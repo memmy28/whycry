@@ -12,6 +12,7 @@
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "preview": "vite preview",
+    "deploy": "npx firebase-tools deploy --only hosting",
     "generate-icons": "pwa-assets-generator --preset minimal-2023 public/favicon.svg"
   },
   "dependencies": {
