@@ -25,7 +25,8 @@ export function FilterMenu<T extends string | number>({
   const active = selected.length > 0
   const summary =
     selected.length === 1
-      ? options.find(({ value }) => value === selected[0])?.label
+      ? // The option is gone once the last cry with it is deleted
+        (options.find(({ value }) => value === selected[0])?.label ?? selected[0])
       : `${label} (${selected.length})`
 
   const toggle = (value: T) =>

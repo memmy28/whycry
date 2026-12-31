@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   orderBy,
@@ -109,6 +110,18 @@ export async function addCry(uid: string, cry: Omit<Cry, 'id'>) {
     return
   }
   await confirmSaved(setDoc(doc(criesCollection(db, uid)), cry))
+}
+
+export async function deleteCry(uid: string, id: string) {
+  if (!db) {
+    writeLocalCries(
+      uid,
+      readLocalCries(uid).filter((cry) => cry.id !== id),
+    )
+    notifyLocalListeners()
+    return
+  }
+  await confirmSaved(deleteDoc(doc(criesCollection(db, uid), id)))
 }
 
 export async function updatePreferences(uid: string, changes: Partial<Preferences>) {

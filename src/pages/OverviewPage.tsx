@@ -4,11 +4,15 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
 import { CryCard } from '../components/CryCard'
+import { DeleteCryDialog } from '../components/DeleteCryDialog'
 import { FilterMenu } from '../components/FilterMenu'
 import { Pill } from '../components/Pill'
-import { CRY_LEVELS } from '../cries/cry'
+import { CRY_LEVELS, type Cry } from '../cries/cry'
 import { filterMonths, getMonths, NO_FILTERS, type CryFilters } from '../cries/overview'
+import { deleteCry } from '../cries/storage'
 import { useUserData } from '../cries/UserDataContext'
 
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, month) => ({
@@ -30,7 +34,10 @@ function Message({ title, children }: { title?: string; children: string }) {
 }
 
 export function OverviewPage() {
+  const uid = useAuth().user!.uid
+  const navigate = useNavigate()
   const { cries } = useUserData()
+  const [deleting, setDeleting] = useState<Cry>()
   const [filters, setFilters] = useState<CryFilters>(NO_FILTERS)
   const changeFilters = (changes: Partial<CryFilters>) => setFilters({ ...filters, ...changes })
 
@@ -117,7 +124,7 @@ export function OverviewPage() {
                 {monthCries.length > 0 ? (
                   <Stack component="ul" spacing={1} sx={{ m: 0, p: 0, listStyle: 'none' }}>
                     {monthCries.map((cry) => (
-                      <CryCard key={cry.id} cry={cry} />
+                      <CryCard key={cry.id} cry={cry} onDelete={() => setDeleting(cry)} />
                     ))}
                   </Stack>
                 ) : filtersCries ? (
@@ -133,6 +140,18 @@ export function OverviewPage() {
             )
           })}
         </>
+      )}
+
+      {deleting && (
+        <DeleteCryDialog
+          cry={deleting}
+          onDelete={async () => {
+            await deleteCry(uid, deleting.id)
+            setDeleting(undefined)
+            navigate('/', { replace: true, state: { message: 'Cry deleted' } })
+          }}
+          onClose={() => setDeleting(undefined)}
+        />
       )}
     </>
   )

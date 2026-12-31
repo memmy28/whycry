@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { CaretDownIcon, CaretUpIcon, SmileyIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CaretUpIcon, SmileyIcon, TrashIcon } from '@phosphor-icons/react'
 import dayjs from 'dayjs'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CRY_LEVELS, CRY_TIMES, type Cry } from '../cries/cry'
@@ -13,7 +13,7 @@ import { Pill } from './Pill'
 /** The big drop leaves room for this many lines of details without opening the card. */
 const PREVIEW_LINES = 3
 
-export function CryCard({ cry }: { cry: Cry }) {
+export function CryCard({ cry, onDelete }: { cry: Cry; onDelete: () => void }) {
   const { date, time, level, happy, reasons, details } = cry
   const detailsId = useId()
   const detailsRef = useRef<HTMLParagraphElement>(null)
@@ -87,18 +87,32 @@ export function CryCard({ cry }: { cry: Cry }) {
               )}
             </Stack>
           </Box>
-          {expandable && (
+          <Stack sx={{ flexShrink: 0, alignItems: 'center', mt: -0.75, mr: -0.75 }}>
             <IconButton
               color="primary"
-              aria-label={`Details of ${formattedDate}`}
-              aria-expanded={open}
-              aria-controls={open || hasPreview ? detailsId : undefined}
-              onClick={() => setOpen(!open)}
-              sx={{ alignSelf: 'flex-start', mt: 0.5, mr: -0.5 }}
+              aria-label={`Delete cry from ${formattedDate}`}
+              onClick={onDelete}
+              sx={{ p: 0.75 }}
             >
-              {open ? <CaretUpIcon size={24} weight="fill" /> : <CaretDownIcon size={24} weight="fill" />}
+              <TrashIcon size={20} weight="bold" />
             </IconButton>
-          )}
+            {expandable && (
+              <IconButton
+                color="primary"
+                aria-label={`Details of ${formattedDate}`}
+                aria-expanded={open}
+                aria-controls={open || hasPreview ? detailsId : undefined}
+                onClick={() => setOpen(!open)}
+                sx={{ p: 0.5 }}
+              >
+                {open ? (
+                  <CaretUpIcon size={24} weight="fill" />
+                ) : (
+                  <CaretDownIcon size={24} weight="fill" />
+                )}
+              </IconButton>
+            )}
+          </Stack>
         </Stack>
         {details !== '' && (open || hasPreview) && (
           <Typography
