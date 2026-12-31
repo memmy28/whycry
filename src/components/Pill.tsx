@@ -9,6 +9,7 @@ export function Pill({ filled, children }: { filled: boolean; children: ReactNod
         alignItems: 'center',
         justifyContent: 'center',
         minWidth: 32,
+        maxWidth: '100%',
         height: 30,
         px: 1,
         border: 2,
@@ -17,6 +18,8 @@ export function Pill({ filled, children }: { filled: boolean; children: ReactNod
         bgcolor: filled ? 'primary.main' : 'transparent',
         color: filled ? 'secondary.main' : 'primary.main',
         // Just small enough for all time labels to fit on one line at 390px
+        // Buttons do not inherit the font on their own
+        fontFamily: 'fontFamily',
         fontSize: '0.71875rem',
         fontWeight: 700,
         whiteSpace: 'nowrap',

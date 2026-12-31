@@ -72,6 +72,31 @@ export const theme = createTheme({
         },
       },
     },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          marginBlock: 4,
+          maxHeight: '60vh',
+          backgroundColor: LIGHT_BLUE,
+          border: `2px solid ${DARK_BLUE}`,
+        },
+        list: { display: 'grid', gap: 2, padding: 4 },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          borderRadius: 6,
+          paddingInline: 10,
+          whiteSpace: 'normal',
+          overflowWrap: 'anywhere',
+          '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': {
+            backgroundColor: DARK_BLUE,
+            color: LIGHT_BLUE,
+          },
+        },
+      },
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         notchedOutline: { borderWidth: 2, borderColor: DARK_BLUE },

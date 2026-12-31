@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { Drop } from '../components/Drop'
+import { LEVEL_DROP_WIDTHS } from '../components/levelDropWidths'
 import { LevelInfoDialog } from '../components/LevelInfoDialog'
 import { Pill } from '../components/Pill'
 import { ReasonField } from '../components/ReasonField'
@@ -43,8 +44,6 @@ const HAPPY_OPTIONS = [
   { value: false, label: 'No' },
   { value: true, label: 'Yes' },
 ]
-
-const DROP_WIDTHS: Record<CryLevel, number> = { teary: 32, light: 46, medium: 58, strong: 74 }
 
 export function NewCryPage() {
   const uid = useAuth().user!.uid
@@ -173,7 +172,7 @@ export function NewCryPage() {
             }}
             renderOption={({ value }, selected) => (
               <Box sx={{ display: 'flex', p: 1 }}>
-                <Drop color="primary" outlined={!selected} sx={{ width: DROP_WIDTHS[value] }} />
+                <Drop color="primary" outlined={!selected} sx={{ width: LEVEL_DROP_WIDTHS[value] }} />
               </Box>
             )}
             sx={{ alignItems: 'center', justifyContent: 'space-evenly' }}
