@@ -24,12 +24,12 @@ import {
   CRY_LEVELS,
   CRY_TIMES,
   DEFAULT_REASON,
-  getCryTimeAt,
   type CryLevel,
   type CryTime,
 } from '../cries/cry'
 import { addReason, getKnownReasons } from '../cries/reasons'
 import { addCry, updatePreferences } from '../cries/storage'
+import { getCryTimeAt } from '../cries/times'
 import { useUserData } from '../cries/UserDataContext'
 import { NEW_CRY_FORM_ID } from '../newCryForm'
 
@@ -49,10 +49,15 @@ export function NewCryPage() {
   const uid = useAuth().user!.uid
   const navigate = useNavigate()
   const { cries, preferences } = useUserData()
-  const knownReasons = useMemo(() => getKnownReasons(cries), [cries])
+  const knownReasons = useMemo(
+    () => getKnownReasons(cries, preferences.reasonLabels),
+    [cries, preferences.reasonLabels],
+  )
 
   const [date, setDate] = useState(() => dayjs())
-  const [time, setTime] = useState<CryTime | null>(() => getCryTimeAt(dayjs().hour()))
+  const [time, setTime] = useState<CryTime | null>(() =>
+    getCryTimeAt(dayjs().hour(), preferences.startHours),
+  )
   const [level, setLevel] = useState<CryLevel>()
   const [happy, setHappy] = useState(false)
   const [reasons, setReasons] = useState([DEFAULT_REASON])

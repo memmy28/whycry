@@ -19,6 +19,7 @@ import {
   writeLocalCries,
   writeLocalPreferences,
 } from './localStorage'
+import { DEFAULT_START_HOURS, type StartHours, type TimeFormat } from './times'
 
 // Firestore layout, see also firestore.rules:
 //   users/{uid}               { preferences }
@@ -29,9 +30,19 @@ export interface Preferences {
   logTearyEyes: boolean
   /** Explain the "+" button when a finished form is not saved. */
   showSaveHint: boolean
+  /** Labels added in the settings. Labels that are only used in cries are not listed. */
+  reasonLabels: string[]
+  timeFormat: TimeFormat
+  startHours: StartHours
 }
 
-const DEFAULT_PREFERENCES: Preferences = { logTearyEyes: true, showSaveHint: true }
+const DEFAULT_PREFERENCES: Preferences = {
+  logTearyEyes: true,
+  showSaveHint: true,
+  reasonLabels: [],
+  timeFormat: '24h',
+  startHours: DEFAULT_START_HOURS,
+}
 
 /** How long to wait for the server before a save counts as queued, e.g. when offline. */
 const SAVE_TIMEOUT_MS = 3000
@@ -82,19 +93,22 @@ export function subscribeToUserData(
 }
 
 /**
- * Rejects if the server refuses the cry. Without a connection, Firestore keeps the
- * cry on this device and sends it later, so this resolves after a short wait.
+ * Rejects if the server refuses the change. Without a connection, Firestore keeps the
+ * change on this device and sends it later, so this resolves after a short wait.
  */
+async function confirmSaved(saved: Promise<void>) {
+  // Also reports a refusal that arrives after the timeout
+  saved.catch(console.error)
+  await Promise.race([saved, new Promise((resolve) => setTimeout(resolve, SAVE_TIMEOUT_MS))])
+}
+
 export async function addCry(uid: string, cry: Omit<Cry, 'id'>) {
   if (!db) {
     writeLocalCries(uid, [...readLocalCries(uid), { ...cry, id: crypto.randomUUID() }])
     notifyLocalListeners()
     return
   }
-  const saved = setDoc(doc(criesCollection(db, uid)), cry)
-  // Also reports a refusal that arrives after the timeout
-  saved.catch(console.error)
-  await Promise.race([saved, new Promise((resolve) => setTimeout(resolve, SAVE_TIMEOUT_MS))])
+  await confirmSaved(setDoc(doc(criesCollection(db, uid)), cry))
 }
 
 export async function updatePreferences(uid: string, changes: Partial<Preferences>) {
@@ -103,7 +117,30 @@ export async function updatePreferences(uid: string, changes: Partial<Preference
     notifyLocalListeners()
     return
   }
-  await setDoc(userDoc(db, uid), { preferences: changes }, { merge: true })
+  await confirmSaved(setDoc(userDoc(db, uid), { preferences: changes }, { merge: true }))
+}
+
+/** Saves changed reasons of cries together with the labels, so they cannot get out of step. */
+export async function updateReasons(
+  uid: string,
+  changedCries: Pick<Cry, 'id' | 'reasons'>[],
+  reasonLabels: string[],
+) {
+  if (!db) {
+    const changes = new Map(changedCries.map(({ id, reasons }) => [id, reasons]))
+    writeLocalCries(
+      uid,
+      readLocalCries(uid).map((cry) => ({ ...cry, reasons: changes.get(cry.id) ?? cry.reasons })),
+    )
+    await updatePreferences(uid, { reasonLabels })
+    return
+  }
+  const batch = writeBatch(db)
+  for (const { id, reasons } of changedCries) {
+    batch.update(doc(criesCollection(db, uid), id), { reasons })
+  }
+  batch.set(userDoc(db, uid), { preferences: { reasonLabels } }, { merge: true })
+  await confirmSaved(batch.commit())
 }
 
 /**

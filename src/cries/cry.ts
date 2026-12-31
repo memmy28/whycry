@@ -1,7 +1,7 @@
 export const CRY_TIMES = [
   { value: 'morning', label: 'Morning', startHour: 5, defaultTime: '08:00' },
   { value: 'noon', label: 'Noon', startHour: 11, defaultTime: '12:00' },
-  { value: 'afternoon', label: 'Afternoon', startHour: 14, defaultTime: '16:00' },
+  { value: 'afternoon', label: 'Afternoon', startHour: 15, defaultTime: '16:00' },
   { value: 'evening', label: 'Evening', startHour: 18, defaultTime: '20:00' },
   { value: 'night', label: 'Night', startHour: 22, defaultTime: '23:00' },
 ] as const
@@ -30,9 +30,4 @@ export interface Cry {
   happy: boolean
   reasons: string[]
   details: string
-}
-
-export function getCryTimeAt(hour: number): CryTime {
-  // Hours before the first period belong to the night
-  return CRY_TIMES.findLast(({ startHour }) => hour >= startHour)?.value ?? 'night'
 }

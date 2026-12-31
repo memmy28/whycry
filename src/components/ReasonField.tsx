@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { XIcon } from '@phosphor-icons/react'
 import { DEFAULT_REASON } from '../cries/cry'
-import { addReason, findReason } from '../cries/reasons'
+import { addReason, findReason, MAX_REASON_LENGTH } from '../cries/reasons'
 
 interface ReasonFieldProps {
   labelledBy: string
@@ -72,7 +72,7 @@ export function ReasonField({
               htmlInput: {
                 ...params.slotProps.htmlInput,
                 'aria-labelledby': labelledBy,
-                maxLength: 40,
+                maxLength: MAX_REASON_LENGTH,
               },
             }}
           />
