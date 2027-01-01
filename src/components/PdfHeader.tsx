@@ -7,7 +7,7 @@ const HEADER_WIDTH = 645
 
 interface PdfHeaderProps {
   title: string
-  /** E.g. "Downloaded on 31.12.2027, 18:30". */
+  /** E.g. "Downloaded on 31.12.2027, 18:30" or "Shared on …". */
   note: string
   ref: Ref<HTMLDivElement>
 }

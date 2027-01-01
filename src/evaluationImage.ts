@@ -16,7 +16,7 @@ const MAX_PIXELS = 16_000_000
 /** Browsers can skip files that are downloaded at the same moment. */
 const DOWNLOAD_PAUSE = 400
 
-function download(blob: Blob, fileName: string) {
+export function downloadFile(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -83,10 +83,15 @@ async function createImages(header: HTMLElement, groups: HTMLElement[][], backgr
   }
 }
 
-/** Downloads everything as one tall image. */
-export async function downloadImage({ header, blocks, background, title }: EvaluationContent) {
+/** Everything as one tall image. */
+export async function createImageFile({ header, blocks, background, title }: EvaluationContent) {
   const [image] = await createImages(header, [[header, ...blocks]], background)
-  download(image, `${title}.png`)
+  return new File([image], `${title}.png`, { type: 'image/png' })
+}
+
+export async function downloadImage(content: EvaluationContent) {
+  const file = await createImageFile(content)
+  downloadFile(file, file.name)
 }
 
 /** Downloads one image per heading. Blocks without one belong to the main heading. */
@@ -135,6 +140,6 @@ export async function downloadImages({
 
   for (const [index, image] of images.entries()) {
     if (index > 0) await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_PAUSE))
-    download(image, `${title} - ${names[index]}.png`)
+    downloadFile(image, `${title} - ${names[index]}.png`)
   }
 }

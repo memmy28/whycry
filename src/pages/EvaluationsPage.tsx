@@ -16,6 +16,7 @@ import { HappySadChart } from '../components/HappySadChart'
 import { MonthDrops } from '../components/MonthDrops'
 import { PdfHeader } from '../components/PdfHeader'
 import { ResetFiltersButton } from '../components/ResetFiltersButton'
+import { ShareDialog, type ShareOption } from '../components/ShareDialog'
 import { ShareMenu } from '../components/ShareMenu'
 import { TopDay } from '../components/TopDay'
 import { TotalDrops } from '../components/TotalDrops'
@@ -31,10 +32,14 @@ import {
   getTopDay,
   sumLevels,
 } from '../cries/evaluation'
-import { EVALUATION_SECTIONS, type EvaluationSection } from '../cries/evaluationSections'
+import {
+  EVALUATION_SECTIONS,
+  EVALUATION_TITLES,
+  type EvaluationSection,
+} from '../cries/evaluationSections'
 import { filterMonths, getMonths, MONTH_OPTIONS, NO_FILTERS } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
-import { downloadImage, downloadImages } from '../evaluationImage'
+import { createImageFile, downloadImage, downloadImages } from '../evaluationImage'
 import { downloadPdf, type EvaluationContent } from '../evaluationPdf'
 
 /** Keeps the picked year when the page is refreshed, until the app is closed. */
@@ -60,7 +65,9 @@ export function EvaluationsPage() {
   const pdfHeaderRef = useRef<HTMLDivElement>(null)
   /** Each child is one block of the PDF and the image. */
   const contentRef = useRef<HTMLDivElement>(null)
-  const [downloadTime, setDownloadTime] = useState(() => dayjs())
+  /** What the line below the title says, and when it happened. */
+  const [stamp, setStamp] = useState(() => ({ action: 'Downloaded', time: dayjs() }))
+  const [sharing, setSharing] = useState(false)
   const [downloadStatus, setDownloadStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
 
   const currentYear = dayjs().year()
@@ -111,23 +118,38 @@ export function EvaluationsPage() {
   const owner = getOwner(preferences.displayName)
   const pdfTitle = [owner, 'Cries', month?.label, year].filter((part) => part != null).join(' ')
   const timePattern = preferences.timeFormat === '24h' ? 'HH:mm' : 'h:mm A'
-  const downloadNote = `Downloaded on ${downloadTime.format(`DD.MM.YYYY, ${timePattern}`)}`
+  const note = `${stamp.action} on ${stamp.time.format(`DD.MM.YYYY, ${timePattern}`)}`
+  const shownSections = EVALUATION_SECTIONS.filter(isShown)
+
+  const getContent = (): EvaluationContent => ({
+    header: pdfHeaderRef.current!,
+    blocks: [...(contentRef.current!.children as Iterable<HTMLElement>)],
+    background,
+    title: pdfTitle,
+    owner,
+    period: year === null ? '' : month ? `(${month.label.slice(0, 3)} ${year})` : String(year),
+  })
+
+  const createSharedImage = (selected: ShareOption[]) => {
+    flushSync(() => setStamp({ action: 'Shared', time: dayjs() }))
+    const content = getContent()
+    const blocks = content.blocks.filter((block) => {
+      const heading = block.querySelector('h2')?.textContent
+      return selected.some((option) =>
+        option === 'overview' ? heading === undefined : heading === EVALUATION_TITLES[option],
+      )
+    })
+    return createImageFile({ ...content, blocks })
+  }
 
   const handleDownload = async (download: (content: EvaluationContent) => Promise<void>) => {
     // Right away, for the time to be in the header before its picture is taken
     flushSync(() => {
-      setDownloadTime(dayjs())
+      setStamp({ action: 'Downloaded', time: dayjs() })
       setDownloadStatus('busy')
     })
     try {
-      await download({
-        header: pdfHeaderRef.current!,
-        blocks: [...(contentRef.current!.children as Iterable<HTMLElement>)],
-        background,
-        title: pdfTitle,
-        owner,
-        period: year === null ? '' : month ? `(${month.label.slice(0, 3)} ${year})` : String(year),
-      })
+      await download(getContent())
       setDownloadStatus('idle')
     } catch (error) {
       console.error(error)
@@ -149,10 +171,11 @@ export function EvaluationsPage() {
         {evaluation.total > 0 && (
           <ShareMenu
             busy={downloadStatus === 'busy'}
+            onShare={() => setSharing(true)}
             onDownloadPdf={() => handleDownload(downloadPdf)}
             onDownloadImage={() => handleDownload(downloadImage)}
             // One more for the main heading with everything below it that has no heading
-            imageCount={EVALUATION_SECTIONS.filter(isShown).length + 1}
+            imageCount={shownSections.length + 1}
             onDownloadImages={() => handleDownload(downloadImages)}
           />
         )}
@@ -181,7 +204,7 @@ export function EvaluationsPage() {
           The file could not be created. Please try again.
         </Alert>
       )}
-      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} note={downloadNote} />
+      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} note={note} />
       <div ref={contentRef}>
         <TotalDrops
           {...evaluation}
@@ -237,6 +260,13 @@ export function EvaluationsPage() {
           </>
         )}
       </div>
+      {sharing && (
+        <ShareDialog
+          options={['overview', ...shownSections]}
+          createImage={createSharedImage}
+          onClose={() => setSharing(false)}
+        />
+      )}
     </>
   )
 }

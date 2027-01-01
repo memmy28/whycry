@@ -9,6 +9,7 @@ import { Pill } from './Pill'
 interface ShareMenuProps {
   /** True while a file is being created. */
   busy: boolean
+  onShare: () => void
   onDownloadPdf: () => void
   onDownloadImage: () => void
   /** How many images there are if each heading gets its own. */
@@ -19,6 +20,7 @@ interface ShareMenuProps {
 /** A pill that opens a menu with the ways to share. */
 export function ShareMenu({
   busy,
+  onShare,
   onDownloadPdf,
   onDownloadImage,
   imageCount,
@@ -53,6 +55,14 @@ export function ShareMenu({
         onClose={() => setAnchor(null)}
         slotProps={{ list: { 'aria-label': 'Share' } }}
       >
+        <MenuItem
+          onClick={() => {
+            setAnchor(null)
+            onShare()
+          }}
+        >
+          Share with friends
+        </MenuItem>
         <MenuItem
           onClick={() => {
             setAnchor(null)
