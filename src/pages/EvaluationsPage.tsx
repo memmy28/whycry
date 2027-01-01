@@ -1,12 +1,21 @@
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
+import { CryCalendar } from '../components/CryCalendar'
 import { CryDistribution } from '../components/CryDistribution'
 import { CryLevelChart } from '../components/CryLevelChart'
 import { CryReasonChart } from '../components/CryReasonChart'
+import { HappySadChart } from '../components/HappySadChart'
 import { StatDrops } from '../components/StatDrops'
 import { YearMenu } from '../components/YearMenu'
-import { countReasons, evaluate, getDistribution, sumLevels } from '../cries/evaluation'
+import {
+  countDays,
+  countHappySad,
+  countReasons,
+  evaluate,
+  getDistribution,
+  sumLevels,
+} from '../cries/evaluation'
 import { getMonths } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
 
@@ -38,6 +47,13 @@ export function EvaluationsPage() {
       />
       <CryLevelChart counts={sumLevels(distribution)} />
       <CryReasonChart reasons={countReasons(cries, year)} />
+      <HappySadChart {...countHappySad(cries, year)} />
+      <CryCalendar
+        // Forgets the selected day
+        key={year}
+        years={year === null ? years : [year]}
+        days={countDays(cries)}
+      />
     </>
   )
 }

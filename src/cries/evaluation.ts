@@ -34,6 +34,25 @@ export function sumLevels(months: LevelCounts[]): LevelCounts {
   return sum
 }
 
+export interface HappySadCounts {
+  happy: number
+  sad: number
+}
+
+/** How many cries are happy-cries and how many are not, in one year or in all years (`null`). */
+export function countHappySad(cries: Cry[], year: number | null): HappySadCounts {
+  const shown = cries.filter(({ date }) => year === null || Number(date.slice(0, 4)) === year)
+  const happy = shown.filter((cry) => cry.happy).length
+  return { happy, sad: shown.length - happy }
+}
+
+/** How many cries there are on each day with cries, by YYYY-MM-DD. */
+export function countDays(cries: Cry[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const { date } of cries) counts.set(date, (counts.get(date) ?? 0) + 1)
+  return counts
+}
+
 export interface ReasonCount {
   reason: string
   count: number

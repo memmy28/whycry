@@ -1,20 +1,17 @@
 import Box from '@mui/material/Box'
 import type { SxProps, Theme } from '@mui/material/styles'
-import type { CryLevel } from '../cries/cry'
-import { CHART_LEVELS } from './levelColors'
 
-interface LevelLegendProps {
-  /** Shown after the name of each level. */
-  details?: Record<CryLevel, string>
+interface ChartLegendProps {
+  items: { label: string; color: (theme: Theme) => string }[]
   sx?: SxProps<Theme>
 }
 
-/** Explains the level colors of a chart. */
-export function LevelLegend({ details, sx }: LevelLegendProps) {
+/** Explains the colors of a chart. */
+export function ChartLegend({ items, sx }: ChartLegendProps) {
   return (
     <Box
       component="ul"
-      aria-label="Levels"
+      aria-label="Legend"
       sx={[
         {
           display: 'flex',
@@ -31,8 +28,8 @@ export function LevelLegend({ details, sx }: LevelLegendProps) {
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
-      {CHART_LEVELS.map(({ value, label, color }) => (
-        <Box component="li" key={value} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+      {items.map(({ label, color }) => (
+        <Box component="li" key={label} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Box
             sx={{
               width: 14,
@@ -43,7 +40,7 @@ export function LevelLegend({ details, sx }: LevelLegendProps) {
               borderRadius: '4px',
             }}
           />
-          {details ? `${label}: ${details[value]}` : label}
+          {label}
         </Box>
       ))}
     </Box>

@@ -3,8 +3,8 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import type { LevelCounts } from '../cries/evaluation'
+import { ChartLegend } from './ChartLegend'
 import { CHART_LEVELS } from './levelColors'
-import { LevelLegend } from './LevelLegend'
 
 const PLOT_HEIGHT = 200
 /** Keeps a single cry from filling the whole height. */
@@ -164,7 +164,7 @@ export function CryDistribution({ months, lastMonth }: CryDistributionProps) {
         </Box>
         <Box sx={{ mt: 3.5, textAlign: 'right' }}>Month</Box>
 
-        <LevelLegend />
+        <ChartLegend items={CHART_LEVELS} />
       </Box>
     </Box>
   )
