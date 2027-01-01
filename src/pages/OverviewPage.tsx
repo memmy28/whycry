@@ -35,6 +35,14 @@ function Message({ title, children }: { title?: string; children: string }) {
   )
 }
 
+function NoCriesYet() {
+  return (
+    <DropMessage icon={ConfettiIcon} title="Congratulations!">
+      No cries logged yet. Tap the + to add one.
+    </DropMessage>
+  )
+}
+
 export function OverviewPage() {
   const uid = useAuth().user!.uid
   const navigate = useNavigate()
@@ -62,9 +70,7 @@ export function OverviewPage() {
       {months.length === 0 ? (
         <>
           <Typography variant="h1">{dayjs().format('MMMM YYYY')}</Typography>
-          <DropMessage icon={ConfettiIcon} title="Congratulations!">
-            No cries logged yet. Tap the + to add one.
-          </DropMessage>
+          <NoCriesYet />
         </>
       ) : (
         <>
@@ -136,12 +142,10 @@ export function OverviewPage() {
                   </Stack>
                 ) : filtersCries ? (
                   <Message>{`No matching cries in ${name}.`}</Message>
+                ) : key === currentMonth ? (
+                  <NoCriesYet />
                 ) : (
-                  <Message title="Congratulations!">
-                    {key === currentMonth
-                      ? `No cries logged in ${name} yet!`
-                      : `No cries logged in ${name}!`}
-                  </Message>
+                  <Message title="Congratulations!">{`No cries logged in ${name}!`}</Message>
                 )}
               </Box>
             )
