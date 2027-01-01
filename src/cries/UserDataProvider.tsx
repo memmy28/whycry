@@ -1,6 +1,7 @@
 import Alert from '@mui/material/Alert'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { LoadingScreen } from '../components/LoadingScreen'
+import { useSetThemeName } from '../ThemeNameContext'
 import type { Cry } from './cry'
 import { importLocalData, subscribeToUserData, type Preferences } from './storage'
 import { UserDataContext } from './UserDataContext'
@@ -10,6 +11,8 @@ export function UserDataProvider({ uid, children }: { uid: string; children: Rea
   const [cries, setCries] = useState<Cry[]>()
   const [preferences, setPreferences] = useState<Preferences>()
   const [failed, setFailed] = useState(false)
+  const setThemeName = useSetThemeName()
+  const themeName = preferences?.theme
 
   useEffect(() => {
     // A failed import is tried again the next time the app opens
@@ -23,6 +26,11 @@ export function UserDataProvider({ uid, children }: { uid: string; children: Rea
       },
     })
   }, [uid])
+
+  // Before painting, so the app never flashes in another theme
+  useLayoutEffect(() => {
+    if (themeName !== undefined) setThemeName(themeName)
+  }, [themeName, setThemeName])
 
   const value = useMemo(
     () => (cries && preferences ? { cries, preferences } : null),

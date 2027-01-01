@@ -2,12 +2,14 @@ import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { ConfettiIcon } from '@phosphor-icons/react'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { CryCard } from '../components/CryCard'
 import { DeleteCryDialog } from '../components/DeleteCryDialog'
+import { DropMessage } from '../components/DropMessage'
 import { FilterMenu } from '../components/FilterMenu'
 import { Pill } from '../components/Pill'
 import { CRY_LEVELS, type Cry } from '../cries/cry'
@@ -33,6 +35,14 @@ function Message({ title, children }: { title?: string; children: string }) {
   )
 }
 
+function NoCriesYet({ children }: { children: string }) {
+  return (
+    <DropMessage icon={ConfettiIcon} title="Congratulations!">
+      {children}
+    </DropMessage>
+  )
+}
+
 export function OverviewPage() {
   const uid = useAuth().user!.uid
   const navigate = useNavigate()
@@ -51,21 +61,26 @@ export function OverviewPage() {
     .sort((a, b) => a.localeCompare(b))
     .map((reason) => ({ value: reason, label: reason }))
 
-  const filtersCries =
-    filters.reasons.length > 0 || filters.levels.length > 0 || filters.excludeHappy
+  /** Months without any cries, no matter the filters. */
+  const crylessMonths = new Set(
+    months.filter((month) => month.cries.length === 0).map(({ key }) => key),
+  )
   const currentMonth = dayjs().format('YYYY-MM')
 
   return (
     <>
-      {/* Only for screen readers: the months are the visible headings */}
-      <Box component="h1" sx={{ position: 'absolute', m: 0, clipPath: 'inset(50%)' }}>
-        Overview
-      </Box>
-
       {months.length === 0 ? (
-        <Message title="Congratulations!">No cries logged yet. Tap the + to add one.</Message>
+        <>
+          <Typography variant="h1">{dayjs().format('MMMM YYYY')}</Typography>
+          <NoCriesYet>No cries logged yet. Tap the + to add one.</NoCriesYet>
+        </>
       ) : (
         <>
+          {/* Only for screen readers: the months are the visible headings */}
+          <Box component="h1" sx={{ position: 'absolute', m: 0, clipPath: 'inset(50%)' }}>
+            Overview
+          </Box>
+
           <Stack
             direction="row"
             role="group"
@@ -127,14 +142,12 @@ export function OverviewPage() {
                       <CryCard key={cry.id} cry={cry} onDelete={() => setDeleting(cry)} />
                     ))}
                   </Stack>
-                ) : filtersCries ? (
+                ) : !crylessMonths.has(key) ? (
                   <Message>{`No matching cries in ${name}.`}</Message>
+                ) : key === currentMonth ? (
+                  <NoCriesYet>No cries logged this month yet. Tap the + to add one.</NoCriesYet>
                 ) : (
-                  <Message title="Congratulations!">
-                    {key === currentMonth
-                      ? `No cries logged in ${name} yet!`
-                      : `No cries logged in ${name}!`}
-                  </Message>
+                  <Message title="Congratulations!">{`No cries logged in ${name}!`}</Message>
                 )}
               </Box>
             )
