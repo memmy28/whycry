@@ -41,6 +41,17 @@ import {
 import { useUserData } from '../cries/UserDataContext'
 import { downloadPdf } from '../evaluationPdf'
 
+/** Keeps the picked year when the page is refreshed, until the app is closed. */
+const YEAR_KEY = 'whycry.evaluationYear'
+const ALL_YEARS = 'all'
+
+/** The year picked before, or the current one if there is none or its cries are gone. */
+function getInitialYear(years: number[], currentYear: number) {
+  const stored = sessionStorage.getItem(YEAR_KEY)
+  if (stored === ALL_YEARS) return null
+  return years.find((year) => String(year) === stored) ?? currentYear
+}
+
 /** E.g. "Alema's", or "My" without a name. */
 function getOwner(name: string) {
   if (name === '') return 'My'
@@ -57,7 +68,10 @@ export function EvaluationsPage() {
 
   const currentYear = dayjs().year()
   const currentMonth = dayjs().month()
-  const [year, setYear] = useState<number | null>(currentYear)
+  // The current year can always be picked, the others only if they have cries
+  const years = [...new Set([currentYear, ...cries.map(({ date }) => Number(date.slice(0, 4)))])]
+    .sort((a, b) => b - a)
+  const [year, setYear] = useState(() => getInitialYear(years, currentYear))
   /** At most one month, and only together with a year. The years are not used. */
   const [filters, setFilters] = useState<CryFilters>(NO_FILTERS)
   const changeFilters = (changes: Partial<CryFilters>) => setFilters({ ...filters, ...changes })
@@ -68,6 +82,7 @@ export function EvaluationsPage() {
 
   const changeYear = (newYear: number | null) => {
     setYear(newYear)
+    sessionStorage.setItem(YEAR_KEY, String(newYear ?? ALL_YEARS))
     const options = newYear === null ? [] : getMonthOptions(newYear)
     changeFilters({
       months: filters.months.filter((month) => options.some(({ value }) => value === month)),
@@ -75,9 +90,6 @@ export function EvaluationsPage() {
   }
 
   const months = useMemo(() => getMonths(cries), [cries])
-  // The current year can always be picked, the others only if they have cries
-  const years = [...new Set([currentYear, ...cries.map(({ date }) => Number(date.slice(0, 4)))])]
-    .sort((a, b) => b - a)
 
   const shownMonths = useMemo(() => filterMonths(months, filters), [months, filters])
   const shownCries = shownMonths.flatMap((month) => month.cries)
