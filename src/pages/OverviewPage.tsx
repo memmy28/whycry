@@ -35,10 +35,10 @@ function Message({ title, children }: { title?: string; children: string }) {
   )
 }
 
-function NoCriesYet() {
+function NoCriesYet({ children }: { children: string }) {
   return (
     <DropMessage icon={ConfettiIcon} title="Congratulations!">
-      No cries logged yet. Tap the + to add one.
+      {children}
     </DropMessage>
   )
 }
@@ -61,8 +61,10 @@ export function OverviewPage() {
     .sort((a, b) => a.localeCompare(b))
     .map((reason) => ({ value: reason, label: reason }))
 
-  const filtersCries =
-    filters.reasons.length > 0 || filters.levels.length > 0 || filters.excludeHappy
+  /** Months without any cries, no matter the filters. */
+  const crylessMonths = new Set(
+    months.filter((month) => month.cries.length === 0).map(({ key }) => key),
+  )
   const currentMonth = dayjs().format('YYYY-MM')
 
   return (
@@ -70,7 +72,7 @@ export function OverviewPage() {
       {months.length === 0 ? (
         <>
           <Typography variant="h1">{dayjs().format('MMMM YYYY')}</Typography>
-          <NoCriesYet />
+          <NoCriesYet>No cries logged yet. Tap the + to add one.</NoCriesYet>
         </>
       ) : (
         <>
@@ -140,10 +142,10 @@ export function OverviewPage() {
                       <CryCard key={cry.id} cry={cry} onDelete={() => setDeleting(cry)} />
                     ))}
                   </Stack>
-                ) : filtersCries ? (
+                ) : !crylessMonths.has(key) ? (
                   <Message>{`No matching cries in ${name}.`}</Message>
                 ) : key === currentMonth ? (
-                  <NoCriesYet />
+                  <NoCriesYet>No cries logged this month yet. Tap the + to add one.</NoCriesYet>
                 ) : (
                   <Message title="Congratulations!">{`No cries logged in ${name}!`}</Message>
                 )}
