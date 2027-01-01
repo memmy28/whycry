@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
@@ -50,28 +51,41 @@ export function EvaluationsPage() {
         <YearMenu years={years} value={year} onChange={setYear} />
       </Typography>
       <TotalDrops {...evaluation} />
-      {isShown('monthly') && (
-        <CryDistribution
-          months={distribution}
-          lastMonth={year === currentYear ? dayjs().month() : 11}
-        >
-          <MonthDrops {...evaluation} showYear={year === null} />
-        </CryDistribution>
+      {evaluation.total === 0 ? (
+        <Box sx={{ mt: 4, textAlign: 'center' }}>
+          <Typography variant="h2" gutterBottom>
+            Nothing to cry-nalyze yet
+          </Typography>
+          <Typography>
+            {`No cries logged${year === null ? '' : ` in ${year}`} yet. After your first one, you'll see here when, why and how much you cry.`}
+          </Typography>
+        </Box>
+      ) : (
+        <>
+          {isShown('monthly') && (
+            <CryDistribution
+              months={distribution}
+              lastMonth={year === currentYear ? dayjs().month() : 11}
+            >
+              <MonthDrops {...evaluation} showYear={year === null} />
+            </CryDistribution>
+          )}
+          {isShown('daily') && (
+            <CryCalendar
+              // Forgets the selected day
+              key={year}
+              years={year === null ? years : [year]}
+              days={countDays(cries)}
+            >
+              {topDay && <TopDay {...topDay} showYear={year === null} />}
+            </CryCalendar>
+          )}
+          {isShown('levels') && <CryLevelChart counts={sumLevels(distribution)} />}
+          {isShown('reasons') && <CryReasonChart reasons={countReasons(cries, year)} />}
+          {isShown('times') && <CryTimeChart counts={countTimes(cries, year)} />}
+          {isShown('happySad') && <HappySadChart {...countHappySad(cries, year)} />}
+        </>
       )}
-      {isShown('daily') && (
-        <CryCalendar
-          // Forgets the selected day
-          key={year}
-          years={year === null ? years : [year]}
-          days={countDays(cries)}
-        >
-          {topDay && <TopDay {...topDay} showYear={year === null} />}
-        </CryCalendar>
-      )}
-      {isShown('levels') && <CryLevelChart counts={sumLevels(distribution)} />}
-      {isShown('reasons') && <CryReasonChart reasons={countReasons(cries, year)} />}
-      {isShown('times') && <CryTimeChart counts={countTimes(cries, year)} />}
-      {isShown('happySad') && <HappySadChart {...countHappySad(cries, year)} />}
     </>
   )
 }
