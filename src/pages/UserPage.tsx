@@ -7,6 +7,7 @@ import { SignOutIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
+import { DisplayNameField } from '../components/DisplayNameField'
 
 export function UserPage() {
   const { user, signOut } = useAuth()
@@ -44,6 +45,8 @@ export function UserPage() {
           <Typography variant="h2">{user?.displayName ?? 'Signed in'}</Typography>
           {user?.email && <Typography>{user.email}</Typography>}
         </Box>
+
+        <DisplayNameField />
 
         <Button
           variant="contained"

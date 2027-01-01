@@ -41,6 +41,12 @@ import {
 import { useUserData } from '../cries/UserDataContext'
 import { downloadPdf } from '../evaluationPdf'
 
+/** E.g. "Alema's", or "My" without a name. */
+function getOwner(name: string) {
+  if (name === '') return 'My'
+  return /s$/i.test(name) ? `${name}'` : `${name}'s`
+}
+
 export function EvaluationsPage() {
   const { cries, preferences } = useUserData()
   const background = useTheme().palette.secondary.main
@@ -90,7 +96,7 @@ export function EvaluationsPage() {
   const topDay = getTopDay(shownCries, year)
   const isShown = (section: EvaluationSection) => !preferences.hiddenEvaluations.includes(section)
 
-  const pdfTitle = ['My Cries', month?.label, year].filter((part) => part != null).join(' ')
+  const pdfTitle = [getOwner(preferences.displayName), 'Cries', month?.label, year].filter((part) => part != null).join(' ')
 
   const handleDownloadPdf = async () => {
     setPdfStatus('busy')

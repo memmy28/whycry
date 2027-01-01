@@ -41,6 +41,8 @@ export interface Preferences {
   theme: string
   /** Sections that are left out of the evaluations page. */
   hiddenEvaluations: EvaluationSection[]
+  /** The name in shared files, empty if there is none. */
+  displayName: string
 }
 
 const DEFAULT_PREFERENCES: Preferences = {
@@ -51,6 +53,7 @@ const DEFAULT_PREFERENCES: Preferences = {
   startHours: DEFAULT_START_HOURS,
   theme: DEFAULT_THEME.name,
   hiddenEvaluations: [],
+  displayName: '',
 }
 
 /** How long to wait for the server before a save counts as queued, e.g. when offline. */
@@ -141,9 +144,9 @@ export async function updatePreferences(uid: string, changes: Partial<Preference
   await confirmSaved(setDoc(userDoc(db, uid), { preferences: changes }, { merge: true }))
 }
 
-/** Brings every setting back to its default, except for the reasons. */
+/** Brings every setting back to its default, except for the reasons and the name. */
 export async function resetPreferences(uid: string) {
-  const { reasonLabels: _, ...defaults } = DEFAULT_PREFERENCES
+  const { reasonLabels: _reasons, displayName: _name, ...defaults } = DEFAULT_PREFERENCES
   await updatePreferences(uid, defaults)
 }
 

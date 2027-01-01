@@ -26,8 +26,16 @@ export function PdfHeader({ title, filters, ref }: PdfHeaderProps) {
         <Typography
           variant="h1"
           component="div"
-          // Small enough for the longest month, with room for the swirls of the font
-          sx={{ py: 1, fontSize: '1.75rem', textAlign: 'center', whiteSpace: 'nowrap' }}
+          // Small enough for the longest month, with room for the swirls of the font.
+          // Only long names need a second line.
+          sx={{
+            py: 1,
+            fontSize: '1.75rem',
+            lineHeight: 1.35,
+            textAlign: 'center',
+            textWrap: 'balance',
+            overflowWrap: 'anywhere',
+          }}
         >
           {title}
         </Typography>
