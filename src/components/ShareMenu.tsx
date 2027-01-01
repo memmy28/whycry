@@ -10,10 +10,11 @@ interface ShareMenuProps {
   /** True while a file is being created. */
   busy: boolean
   onDownloadPdf: () => void
+  onDownloadImage: () => void
 }
 
 /** A pill that opens a menu with the ways to share. */
-export function ShareMenu({ busy, onDownloadPdf }: ShareMenuProps) {
+export function ShareMenu({ busy, onDownloadPdf, onDownloadImage }: ShareMenuProps) {
   const id = useId()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
@@ -50,6 +51,14 @@ export function ShareMenu({ busy, onDownloadPdf }: ShareMenuProps) {
           }}
         >
           Download PDF
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setAnchor(null)
+            onDownloadImage()
+          }}
+        >
+          Download image
         </MenuItem>
       </Menu>
     </>

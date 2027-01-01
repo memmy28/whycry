@@ -39,6 +39,7 @@ import {
   type CryFilters,
 } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
+import { downloadImage } from '../evaluationImage'
 import { downloadPdf } from '../evaluationPdf'
 
 /** Keeps the picked year when the page is refreshed, until the app is closed. */
@@ -62,9 +63,9 @@ export function EvaluationsPage() {
   const { cries, preferences } = useUserData()
   const background = useTheme().palette.secondary.main
   const pdfHeaderRef = useRef<HTMLDivElement>(null)
-  /** Each child is one block of the PDF. */
+  /** Each child is one block of the PDF and the image. */
   const contentRef = useRef<HTMLDivElement>(null)
-  const [pdfStatus, setPdfStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const [downloadStatus, setDownloadStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
 
   const currentYear = dayjs().year()
   const currentMonth = dayjs().month()
@@ -110,19 +111,20 @@ export function EvaluationsPage() {
 
   const pdfTitle = [getOwner(preferences.displayName), 'Cries', month?.label, year].filter((part) => part != null).join(' ')
 
-  const handleDownloadPdf = async () => {
-    setPdfStatus('busy')
+  const handleDownload = async (type: 'pdf' | 'png') => {
+    setDownloadStatus('busy')
+    const download = type === 'pdf' ? downloadPdf : downloadImage
     try {
-      await downloadPdf({
+      await download({
         header: pdfHeaderRef.current!,
         blocks: [...(contentRef.current!.children as Iterable<HTMLElement>)],
         background,
-        fileName: `${pdfTitle}.pdf`,
+        fileName: `${pdfTitle}.${type}`,
       })
-      setPdfStatus('idle')
+      setDownloadStatus('idle')
     } catch (error) {
       console.error(error)
-      setPdfStatus('failed')
+      setDownloadStatus('failed')
     }
   }
 
@@ -138,7 +140,11 @@ export function EvaluationsPage() {
           <YearMenu years={years} value={year} onChange={changeYear} />
         </Typography>
         {evaluation.total > 0 && (
-          <ShareMenu busy={pdfStatus === 'busy'} onDownloadPdf={handleDownloadPdf} />
+          <ShareMenu
+            busy={downloadStatus === 'busy'}
+            onDownloadPdf={() => handleDownload('pdf')}
+            onDownloadImage={() => handleDownload('png')}
+          />
         )}
       </Stack>
       {cries.length > 0 && (
@@ -162,9 +168,9 @@ export function EvaluationsPage() {
           <CryFilterPills cries={cries} filters={filters} onChange={changeFilters} />
         </Stack>
       )}
-      {pdfStatus === 'failed' && (
+      {downloadStatus === 'failed' && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          The PDF could not be created. Please try again.
+          The file could not be created. Please try again.
         </Alert>
       )}
       <PdfHeader ref={pdfHeaderRef} title={pdfTitle} filters={filters} />

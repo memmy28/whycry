@@ -1,5 +1,8 @@
-/** Elements with this attribute are left out of the PDF. */
+/** Elements with this attribute are left out of the PDF and the image. */
 export const PDF_HIDDEN = { 'data-pdf-hidden': true }
+
+export const isCaptured = (node: Node) =>
+  !(node instanceof Element && node.hasAttribute('data-pdf-hidden'))
 
 /** A4, in points. */
 const PAGE_WIDTH = 595.28
@@ -26,18 +29,18 @@ function createBackground(color: string) {
   return toJpeg(canvas)
 }
 
-interface PdfContent {
-  /** Placed at the top, across the whole page. */
+export interface EvaluationContent {
+  /** Placed at the top. */
   header: HTMLElement
-  /** Placed below it and each other. None of them is split across pages. */
+  /** Placed below it and each other. In the PDF, none of them is split across pages. */
   blocks: HTMLElement[]
-  /** Hex color of the pages. */
+  /** Hex color. */
   background: string
   fileName: string
 }
 
 /** Takes a picture of each block as it looks on screen and downloads them as a PDF. */
-export async function downloadPdf({ header, blocks, background, fileName }: PdfContent) {
+export async function downloadPdf({ header, blocks, background, fileName }: EvaluationContent) {
   // Only loaded when needed, since most visits do not create a PDF
   const [{ getFontEmbedCSS, toCanvas }, { jsPDF }] = await Promise.all([
     import('html-to-image'),
@@ -58,7 +61,7 @@ export async function downloadPdf({ header, blocks, background, fileName }: PdfC
       pixelRatio: PIXEL_RATIO,
       // The gaps are added here instead
       style: { margin: '0' },
-      filter: (node) => !(node instanceof Element && node.hasAttribute('data-pdf-hidden')),
+      filter: isCaptured,
     })
 
     // A block that is higher than a page gets smaller

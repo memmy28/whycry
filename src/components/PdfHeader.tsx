@@ -17,7 +17,7 @@ interface PdfHeaderProps {
   ref: Ref<HTMLDivElement>
 }
 
-/** The top of the PDF: its title and the selected filters. Not visible on the page itself. */
+/** The top of the PDF and the image: the title and the selected filters. Not visible on the page itself. */
 export function PdfHeader({ title, filters, ref }: PdfHeaderProps) {
   const levels = CRY_LEVELS.filter(({ value }) => filters.levels.includes(value))
   const isFiltered = filters.reasons.length > 0 || levels.length > 0 || filters.excludeHappy
