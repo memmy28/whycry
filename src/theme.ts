@@ -1,10 +1,10 @@
 import { createTheme } from '@mui/material/styles'
 
 // Keep in sync with the theme colors in index.html and vite.config.ts
-const DARK_BLUE = '#30445b'
+const DARK_BLUE = '#243342'
 const LIGHT_BLUE = '#c8e4ee'
-const GRADIENT_TOP = '#7794b6'
-export const GRADIENT_BOTTOM = '#dffaff'
+const GRADIENT_TOP = '#82A2BF'
+export const GRADIENT_BOTTOM = LIGHT_BLUE
 
 /** Keeps the app as narrow as a large phone on wider screens. */
 export const CONTENT_WIDTH = 430
