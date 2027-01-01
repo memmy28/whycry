@@ -38,6 +38,8 @@ export interface EvaluationContent {
   background: string
   /** The name of the file, without its ending. */
   title: string
+  /** Precedes the headings of separate images, e.g. "Alema's" or "My". */
+  owner: string
   /** Follows the headings of separate images, e.g. "2027" or "(Dec 2027)". Can be empty. */
   period: string
 }

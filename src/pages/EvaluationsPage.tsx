@@ -5,6 +5,7 @@ import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { CryCalendar } from '../components/CryCalendar'
 import { CryDistribution } from '../components/CryDistribution'
 import { CryLevelChart } from '../components/CryLevelChart'
@@ -59,6 +60,7 @@ export function EvaluationsPage() {
   const pdfHeaderRef = useRef<HTMLDivElement>(null)
   /** Each child is one block of the PDF and the image. */
   const contentRef = useRef<HTMLDivElement>(null)
+  const [downloadTime, setDownloadTime] = useState(() => dayjs())
   const [downloadStatus, setDownloadStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
 
   const currentYear = dayjs().year()
@@ -106,16 +108,24 @@ export function EvaluationsPage() {
   const showsTopDay =
     month !== undefined && topDay !== null && !preferences.hiddenEvaluations.includes('daily')
 
-  const pdfTitle = [getOwner(preferences.displayName), 'Cries', month?.label, year].filter((part) => part != null).join(' ')
+  const owner = getOwner(preferences.displayName)
+  const pdfTitle = [owner, 'Cries', month?.label, year].filter((part) => part != null).join(' ')
+  const timePattern = preferences.timeFormat === '24h' ? 'HH:mm' : 'h:mm A'
+  const downloadNote = `Downloaded on ${downloadTime.format(`DD.MM.YYYY, ${timePattern}`)}`
 
   const handleDownload = async (download: (content: EvaluationContent) => Promise<void>) => {
-    setDownloadStatus('busy')
+    // Right away, for the time to be in the header before its picture is taken
+    flushSync(() => {
+      setDownloadTime(dayjs())
+      setDownloadStatus('busy')
+    })
     try {
       await download({
         header: pdfHeaderRef.current!,
         blocks: [...(contentRef.current!.children as Iterable<HTMLElement>)],
         background,
         title: pdfTitle,
+        owner,
         period: year === null ? '' : month ? `(${month.label.slice(0, 3)} ${year})` : String(year),
       })
       setDownloadStatus('idle')
@@ -141,8 +151,8 @@ export function EvaluationsPage() {
             busy={downloadStatus === 'busy'}
             onDownloadPdf={() => handleDownload(downloadPdf)}
             onDownloadImage={() => handleDownload(downloadImage)}
-            // One more for the main heading with the drops below it
-            imageCount={EVALUATION_SECTIONS.filter(isShown).length + (showsTopDay ? 2 : 1)}
+            // One more for the main heading with everything below it that has no heading
+            imageCount={EVALUATION_SECTIONS.filter(isShown).length + 1}
             onDownloadImages={() => handleDownload(downloadImages)}
           />
         )}
@@ -171,7 +181,7 @@ export function EvaluationsPage() {
           The file could not be created. Please try again.
         </Alert>
       )}
-      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} />
+      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} note={downloadNote} />
       <div ref={contentRef}>
         <TotalDrops
           {...evaluation}
@@ -193,7 +203,12 @@ export function EvaluationsPage() {
         ) : (
           <>
             {showsTopDay && (
-              <Box component="section" aria-labelledby="top-day" sx={{ mt: 4 }}>
+              <Box
+                component="section"
+                aria-label="Most cried day"
+                // Margins inside would cut off the drop in downloads
+                sx={{ mt: 4, '& > dl': { my: 0 } }}
+              >
                 <TopDay {...topDay} showYear={false} />
               </Box>
             )}

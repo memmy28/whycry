@@ -3,6 +3,10 @@ import { isCaptured, type EvaluationContent } from './evaluationPdf'
 /** In CSS pixels, like the sections on a phone. */
 const CONTENT_WIDTH = 382
 const MARGIN = 24
+/** Small enough for the longest month in the title. */
+const TITLE_SIZE = '1.75rem'
+/** Small enough for the longest heading with "My" and a year. */
+const HEADING_SIZE = '19px'
 const GAP = 20
 /** Sharp on phones, which have up to three pixels per CSS pixel. */
 const MAX_PIXEL_RATIO = 3
@@ -68,12 +72,14 @@ async function createImages(header: HTMLElement, groups: HTMLElement[][], backgr
   const headerWidth = header.style.width
   // The header is made for the wider pages of the PDF
   header.style.width = `${CONTENT_WIDTH}px`
+  header.style.setProperty('--title-size', TITLE_SIZE)
   try {
     const images: Blob[] = []
     for (const blocks of groups) images.push(await createImage(blocks))
     return images
   } finally {
     header.style.width = headerWidth
+    header.style.removeProperty('--title-size')
   }
 }
 
@@ -83,23 +89,36 @@ export async function downloadImage({ header, blocks, background, title }: Evalu
   download(image, `${title}.png`)
 }
 
-/** Downloads one image per heading. The first block belongs to the main heading. */
+/** Downloads one image per heading. Blocks without one belong to the main heading. */
 export async function downloadImages({
   header,
   blocks,
   background,
   title,
+  owner,
   period,
 }: EvaluationContent) {
-  const [totals, ...sections] = blocks
+  const sections = blocks.filter((block) => block.querySelector('h2'))
+  const overview = blocks.filter((block) => !sections.includes(block))
   const names = ['Overview', ...sections.map((section) => section.querySelector('h2')!.textContent)]
 
   // Copies next to the header, which is not visible, so the headings on the page stay the same
   const copies = sections.map((section) => {
     const copy = section.cloneNode(true) as HTMLElement
     copy.style.width = `${section.offsetWidth}px`
+    const heading = copy.querySelector('h2')!
     // The month and year stay on the same line
-    copy.querySelector('h2')!.append(period && ` ${period.replace(' ', '\u00a0')}`)
+    heading.append(period && ` ${period.replace(' ', '\u00a0')}`)
+    heading.prepend(`${owner} `)
+    Object.assign(heading.style, {
+      marginBottom: '0',
+      fontSize: HEADING_SIZE,
+      textWrap: 'balance',
+    })
+
+    const note = header.querySelector('[data-download-note]')!.cloneNode(true) as HTMLElement
+    Object.assign(note.style, { marginBottom: '8px', textAlign: 'left' })
+    heading.after(note)
     return copy
   })
   header.after(...copies)
@@ -107,7 +126,7 @@ export async function downloadImages({
   try {
     images = await createImages(
       header,
-      [[header, totals], ...copies.map((copy) => [copy])],
+      [[header, ...overview], ...copies.map((copy) => [copy])],
       background,
     )
   } finally {
