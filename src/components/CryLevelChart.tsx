@@ -7,7 +7,7 @@ export function CryLevelChart({ counts }: { counts: LevelCounts }) {
   return (
     <PieChart
       id="cry-level-chart"
-      title="Cry-Level"
+      title="Cry-Levels"
       slices={CHART_LEVELS.map(({ value, label, color }) => ({
         label,
         count: counts[value],

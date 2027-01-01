@@ -1,33 +1,7 @@
 import Box from '@mui/material/Box'
 import dayjs from 'dayjs'
-import type { ReactNode } from 'react'
 import type { Evaluation } from '../cries/evaluation'
-import { DISPLAY_FONT } from '../theme'
-import { Drop } from './Drop'
-
-function StatDrop({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Box sx={{ position: 'relative', flex: 1, color: 'secondary.main', textAlign: 'center' }}>
-      <Drop color="primary" sx={{ display: 'block', width: '100%' }} />
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: '36% 8% 5%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Box component="dt" sx={{ fontSize: '0.75rem', fontWeight: 700, lineHeight: 1.3 }}>
-          {label}
-        </Box>
-        <Box component="dd" sx={{ flexGrow: 1, display: 'grid', placeItems: 'center', m: 0 }}>
-          {children}
-        </Box>
-      </Box>
-    </Box>
-  )
-}
+import { StatDrop, StatDropRow, StatNumber } from './StatDrop'
 
 interface MonthNamesProps {
   /** YYYY-MM */
@@ -56,7 +30,7 @@ function MonthNames({ months, showYear }: MonthNamesProps) {
     <Box
       sx={{
         // Moves the names up a little from the center
-        mb: 1.5,
+        mb: months.length > 3 ? 0 : 1,
         fontSize,
         fontWeight: 700,
         lineHeight: showYear ? 1.15 : 1.25,
@@ -70,19 +44,24 @@ function MonthNames({ months, showYear }: MonthNamesProps) {
   )
 }
 
-/** The key numbers, each in a big drop. */
-export function StatDrops({ total, most, least, showYear }: Evaluation & { showYear: boolean }) {
+/** Which months had the most and the fewest cries, and how many a month has on average. */
+export function MonthDrops({
+  mostMonths,
+  leastMonths,
+  monthAverage,
+  showYear,
+}: Evaluation & { showYear: boolean }) {
   return (
-    <Box component="dl" sx={{ display: 'flex', gap: 1, mt: 3, mb: 0 }}>
-      <StatDrop label="Total cries">
-        <Box sx={{ ...DISPLAY_FONT, fontSize: '2rem', lineHeight: 1 }}>{total}</Box>
+    <StatDropRow>
+      <StatDrop label={['Most cried', 'month']}>
+        <MonthNames months={mostMonths} showYear={showYear} />
       </StatDrop>
-      <StatDrop label="Most cries">
-        <MonthNames months={most} showYear={showYear} />
+      <StatDrop label={['Least cried', 'month']}>
+        <MonthNames months={leastMonths} showYear={showYear} />
       </StatDrop>
-      <StatDrop label="Least cries">
-        <MonthNames months={least} showYear={showYear} />
+      <StatDrop label={['Average', 'a month']}>
+        <StatNumber>{Math.round(monthAverage * 10) / 10}</StatNumber>
       </StatDrop>
-    </Box>
+    </StatDropRow>
   )
 }

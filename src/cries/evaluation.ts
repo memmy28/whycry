@@ -3,11 +3,20 @@ import type { CryMonth } from './overview'
 
 export interface Evaluation {
   total: number
+  /** The highest number of cries in one month. */
+  mostInMonth: number
+  /** The highest number of cries on one day. */
+  mostInDay: number
   /** Months with the most cries as YYYY-MM, oldest first. Several if they are tied, none without cries. */
-  most: string[]
+  mostMonths: string[]
   /** Months with the fewest cries, which can be none at all. */
-  least: string[]
+  leastMonths: string[]
+  /** Cries per month, also counting months without cries. */
+  monthAverage: number
 }
+
+const filterYear = (cries: Cry[], year: number | null) =>
+  cries.filter(({ date }) => year === null || Number(date.slice(0, 4)) === year)
 
 /** How many cries there are of each level. */
 export type LevelCounts = Record<CryLevel, number>
@@ -99,11 +108,35 @@ export function evaluate(months: CryMonth[], year: number | null): Evaluation {
   const counts = shown.map(({ count }) => count)
   const monthsWith = (wanted: number) =>
     shown.filter(({ count }) => count === wanted).map(({ key }) => key)
-  const highest = Math.max(0, ...counts)
+  const total = counts.reduce((sum, count) => sum + count, 0)
+  const mostInMonth = Math.max(0, ...counts)
+  const days = countDays(filterYear(months.flatMap(({ cries }) => cries), year))
 
   return {
-    total: counts.reduce((sum, count) => sum + count, 0),
-    most: highest > 0 ? monthsWith(highest) : [],
-    least: monthsWith(Math.min(...counts)),
+    total,
+    mostInMonth,
+    mostInDay: Math.max(0, ...days.values()),
+    mostMonths: mostInMonth > 0 ? monthsWith(mostInMonth) : [],
+    leastMonths: monthsWith(Math.min(...counts)),
+    monthAverage: shown.length > 0 ? total / shown.length : 0,
   }
+}
+
+export interface DaySummary {
+  /** YYYY-MM-DD */
+  date: string
+  count: number
+  /** Every reason of that day once. */
+  reasons: string[]
+}
+
+/** The day with the most cries, or `null` if there is none or several are tied. */
+export function getTopDay(cries: Cry[], year: number | null): DaySummary | null {
+  const shown = filterYear(cries, year)
+  const [first, second] = [...countDays(shown)].sort(([, a], [, b]) => b - a)
+  if (!first || first[1] === second?.[1]) return null
+
+  const [date, count] = first
+  const reasons = shown.filter((cry) => cry.date === date).flatMap((cry) => cry.reasons)
+  return { date, count, reasons: [...new Set(reasons)] }
 }

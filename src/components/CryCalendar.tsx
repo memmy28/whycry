@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import type { Theme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 /** Six months never take more weeks than this. */
 const WEEKS = 28
@@ -99,17 +99,20 @@ interface CryCalendarProps {
   years: number[]
   /** How many cries there are on each day with cries, by YYYY-MM-DD. */
   days: Map<string, number>
+  /** Shown above the calendar. */
+  children: ReactNode
 }
 
 /** A square for each day, darker for more cries. Tap a day for its number. */
-export function CryCalendar({ years, days }: CryCalendarProps) {
+export function CryCalendar({ years, days, children }: CryCalendarProps) {
   const [selected, setSelected] = useState<string>()
 
   return (
-    <Box component="section" aria-labelledby="cry-times-chart" sx={{ mt: 4 }}>
-      <Typography variant="h2" id="cry-times-chart" gutterBottom>
-        Cry-Times
+    <Box component="section" aria-labelledby="cry-calendar" sx={{ mt: 4 }}>
+      <Typography variant="h2" id="cry-calendar" gutterBottom>
+        Daily Cry-Distribution
       </Typography>
+      {children}
       <Box
         sx={{
           display: 'grid',

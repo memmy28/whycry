@@ -2,6 +2,7 @@ import Box from '@mui/material/Box'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
+import type { ReactNode } from 'react'
 import type { LevelCounts } from '../cries/evaluation'
 import { ChartLegend } from './ChartLegend'
 import { CHART_LEVELS } from './levelColors'
@@ -28,18 +29,21 @@ interface CryDistributionProps {
   months: LevelCounts[]
   /** Months after this one are still to come, 0 is January. */
   lastMonth: number
+  /** Shown above the chart. */
+  children: ReactNode
 }
 
 /** A bar for each month, divided by the level of the cries. Tap a month for its numbers. */
-export function CryDistribution({ months, lastMonth }: CryDistributionProps) {
+export function CryDistribution({ months, lastMonth, children }: CryDistributionProps) {
   const ticks = getTicks(Math.max(...months.map(getTotal)))
   const axisEnd = ticks[ticks.length - 1]
 
   return (
     <Box component="section" aria-labelledby="cry-distribution" sx={{ mt: 4 }}>
       <Typography variant="h2" id="cry-distribution" gutterBottom>
-        Cry-Distribution
+        Monthly Cry-Distribution
       </Typography>
+      {children}
       <Box sx={{ fontSize: '0.75rem', lineHeight: 1.3 }}>
         <Box sx={{ mb: 1.5 }}># of cries</Box>
 

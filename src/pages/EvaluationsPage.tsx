@@ -7,7 +7,9 @@ import { CryLevelChart } from '../components/CryLevelChart'
 import { CryReasonChart } from '../components/CryReasonChart'
 import { CryTimeChart } from '../components/CryTimeChart'
 import { HappySadChart } from '../components/HappySadChart'
-import { StatDrops } from '../components/StatDrops'
+import { MonthDrops } from '../components/MonthDrops'
+import { TopDay } from '../components/TopDay'
+import { TotalDrops } from '../components/TotalDrops'
 import { YearMenu } from '../components/YearMenu'
 import {
   countDays,
@@ -16,6 +18,7 @@ import {
   countTimes,
   evaluate,
   getDistribution,
+  getTopDay,
   sumLevels,
 } from '../cries/evaluation'
 import { getMonths } from '../cries/overview'
@@ -31,7 +34,9 @@ export function EvaluationsPage() {
   const years = [...new Set([currentYear, ...cries.map(({ date }) => Number(date.slice(0, 4)))])]
     .sort((a, b) => b - a)
 
+  const evaluation = evaluate(months, year)
   const distribution = getDistribution(cries, year)
+  const topDay = getTopDay(cries, year)
 
   return (
     <>
@@ -42,21 +47,25 @@ export function EvaluationsPage() {
         Cry-nalysis
         <YearMenu years={years} value={year} onChange={setYear} />
       </Typography>
-      <StatDrops {...evaluate(months, year)} showYear={year === null} />
+      <TotalDrops {...evaluation} />
       <CryDistribution
         months={distribution}
         lastMonth={year === currentYear ? dayjs().month() : 11}
-      />
-      <CryLevelChart counts={sumLevels(distribution)} />
-      <CryReasonChart reasons={countReasons(cries, year)} />
-      <HappySadChart {...countHappySad(cries, year)} />
+      >
+        <MonthDrops {...evaluation} showYear={year === null} />
+      </CryDistribution>
       <CryCalendar
         // Forgets the selected day
         key={year}
         years={year === null ? years : [year]}
         days={countDays(cries)}
-      />
+      >
+        {topDay && <TopDay {...topDay} showYear={year === null} />}
+      </CryCalendar>
+      <CryLevelChart counts={sumLevels(distribution)} />
+      <CryReasonChart reasons={countReasons(cries, year)} />
       <CryTimeChart counts={countTimes(cries, year)} />
+      <HappySadChart {...countHappySad(cries, year)} />
     </>
   )
 }
