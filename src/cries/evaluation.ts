@@ -34,6 +34,26 @@ export function sumLevels(months: LevelCounts[]): LevelCounts {
   return sum
 }
 
+export interface ReasonCount {
+  reason: string
+  count: number
+}
+
+/**
+ * How many cries have each reason, in one year or in all years (`null`), most common first.
+ * A cry with several reasons counts for each of them.
+ */
+export function countReasons(cries: Cry[], year: number | null): ReasonCount[] {
+  const counts = new Map<string, number>()
+  for (const { date, reasons } of cries) {
+    if (year !== null && Number(date.slice(0, 4)) !== year) continue
+    for (const reason of reasons) counts.set(reason, (counts.get(reason) ?? 0) + 1)
+  }
+  return [...counts]
+    .map(([reason, count]) => ({ reason, count }))
+    .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason))
+}
+
 /**
  * Adds up the cries per calendar month, in one year or in all years together (`null`).
  * Only knows the months it is given, see `getMonths`: from the first cry until today.

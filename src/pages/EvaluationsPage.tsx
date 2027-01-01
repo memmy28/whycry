@@ -3,9 +3,10 @@ import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { CryDistribution } from '../components/CryDistribution'
 import { CryLevelChart } from '../components/CryLevelChart'
+import { CryReasonChart } from '../components/CryReasonChart'
 import { StatDrops } from '../components/StatDrops'
 import { YearMenu } from '../components/YearMenu'
-import { evaluate, getDistribution, sumLevels } from '../cries/evaluation'
+import { countReasons, evaluate, getDistribution, sumLevels } from '../cries/evaluation'
 import { getMonths } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
 
@@ -36,6 +37,7 @@ export function EvaluationsPage() {
         lastMonth={year === currentYear ? dayjs().month() : 11}
       />
       <CryLevelChart counts={sumLevels(distribution)} />
+      <CryReasonChart reasons={countReasons(cries, year)} />
     </>
   )
 }
