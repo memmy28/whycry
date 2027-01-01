@@ -137,6 +137,12 @@ export async function updatePreferences(uid: string, changes: Partial<Preference
   await confirmSaved(setDoc(userDoc(db, uid), { preferences: changes }, { merge: true }))
 }
 
+/** Brings every setting back to its default, except for the reasons. */
+export async function resetPreferences(uid: string) {
+  const { reasonLabels: _, ...defaults } = DEFAULT_PREFERENCES
+  await updatePreferences(uid, defaults)
+}
+
 /** Saves changed reasons of cries together with the labels, so they cannot get out of step. */
 export async function updateReasons(
   uid: string,
