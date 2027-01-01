@@ -6,6 +6,9 @@ const LIGHT_BLUE = '#c8e4ee'
 const GRADIENT_TOP = '#7794b6'
 export const GRADIENT_BOTTOM = '#dffaff'
 
+/** Keeps the app as narrow as a large phone on wider screens. */
+export const CONTENT_WIDTH = 430
+
 /** Only has weight 400; anything bolder would be faked by the browser. */
 export const DISPLAY_FONT = {
   fontFamily: '"Henny Penny", system-ui, sans-serif',

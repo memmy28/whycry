@@ -3,6 +3,7 @@ import IconButton from '@mui/material/IconButton'
 import Snackbar from '@mui/material/Snackbar'
 import { XIcon } from '@phosphor-icons/react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
+import { CONTENT_WIDTH } from '../theme'
 import { BOTTOM_BAR_HEIGHT, BottomBar, DROP_OVERHANG } from './BottomBar'
 import { TopBar } from './TopBar'
 
@@ -18,8 +19,9 @@ export function AppLayout() {
       <TopBar />
       <Container
         component="main"
-        maxWidth="sm"
+        maxWidth={false}
         sx={{
+          maxWidth: CONTENT_WIDTH,
           pt: 3,
           // Lets the end of a page scroll clear of the "+" drop
           pb: `calc(${BOTTOM_BAR_HEIGHT + DROP_OVERHANG + 16}px + env(safe-area-inset-bottom))`,
