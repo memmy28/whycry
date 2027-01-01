@@ -11,14 +11,17 @@ interface FilterMenuProps<T> {
   /** Empty means no filter. */
   selected: T[]
   onChange: (selected: T[]) => void
+  /** Allows only one option at a time. */
+  single?: boolean
 }
 
-/** A pill that opens a menu to pick any number of options. */
+/** A pill that opens a menu to pick any number of options, or just one. */
 export function FilterMenu<T extends string | number>({
   label,
   options,
   selected,
   onChange,
+  single = false,
 }: FilterMenuProps<T>) {
   const id = useId()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -29,6 +32,12 @@ export function FilterMenu<T extends string | number>({
         (options.find(({ value }) => value === selected[0])?.label ?? selected[0])
       : `${label} (${selected.length})`
 
+  const itemRole = single ? 'menuitemradio' : 'menuitemcheckbox'
+
+  const pick = (value: T) => {
+    onChange([value])
+    setAnchor(null)
+  }
   const toggle = (value: T) =>
     onChange(
       selected.includes(value) ? selected.filter((other) => other !== value) : [...selected, value],
@@ -58,7 +67,7 @@ export function FilterMenu<T extends string | number>({
         slotProps={{ list: { 'aria-label': label } }}
       >
         <MenuItem
-          role="menuitemcheckbox"
+          role={itemRole}
           aria-checked={!active}
           selected={!active}
           onClick={() => {
@@ -71,10 +80,10 @@ export function FilterMenu<T extends string | number>({
         {options.map((option) => (
           <MenuItem
             key={option.value}
-            role="menuitemcheckbox"
+            role={itemRole}
             aria-checked={selected.includes(option.value)}
             selected={selected.includes(option.value)}
-            onClick={() => toggle(option.value)}
+            onClick={() => (single ? pick(option.value) : toggle(option.value))}
           >
             {option.label}
           </MenuItem>

@@ -19,6 +19,11 @@ export const NO_FILTERS: CryFilters = {
   excludeHappy: false,
 }
 
+export const MONTH_OPTIONS = Array.from({ length: 12 }, (_, month) => ({
+  value: month,
+  label: dayjs(new Date(2000, month, 1)).format('MMMM'),
+}))
+
 export interface CryMonth {
   /** YYYY-MM */
   key: string

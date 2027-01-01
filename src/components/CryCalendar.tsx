@@ -3,6 +3,7 @@ import type { Theme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useState, type ReactNode } from 'react'
+import { PDF_HIDDEN } from '../evaluationPdf'
 import { EVALUATION_TITLES } from '../cries/evaluationSections'
 
 /** Six months never take more weeks than this. */
@@ -155,7 +156,7 @@ export function CryCalendar({ years, days, children }: CryCalendarProps) {
           aria-hidden
           sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 1 }}
         >
-          <Box sx={{ fontWeight: selected ? 700 : 400 }}>
+          <Box {...PDF_HIDDEN} sx={{ fontWeight: selected ? 700 : 400 }}>
             {selected ? describe(selected, days.get(selected) ?? 0) : 'Tap a day to see its cries'}
           </Box>
           <Box sx={{ display: 'flex', gap: 1 }}>

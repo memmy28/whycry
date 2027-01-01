@@ -33,7 +33,13 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2}'],
-        globIgnores: ['**/*-cyrillic-*'],
+        globIgnores: [
+          '**/*-cyrillic-*',
+          // Parts of jspdf that are never used
+          '**/html2canvas-*',
+          '**/purify.es-*',
+          '**/index.es-*',
+        ],
         // Firebase Hosting serves the Google sign-in handler under /__/,
         // so the service worker must not answer those URLs with the app.
         navigateFallbackDenylist: [/^\/__\//],

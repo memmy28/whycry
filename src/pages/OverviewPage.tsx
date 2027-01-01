@@ -12,14 +12,15 @@ import { DeleteCryDialog } from '../components/DeleteCryDialog'
 import { DropMessage } from '../components/DropMessage'
 import { FilterMenu } from '../components/FilterMenu'
 import type { Cry } from '../cries/cry'
-import { filterMonths, getMonths, NO_FILTERS, type CryFilters } from '../cries/overview'
+import {
+  filterMonths,
+  getMonths,
+  MONTH_OPTIONS,
+  NO_FILTERS,
+  type CryFilters,
+} from '../cries/overview'
 import { deleteCry } from '../cries/storage'
 import { useUserData } from '../cries/UserDataContext'
-
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, month) => ({
-  value: month,
-  label: dayjs(new Date(2000, month, 1)).format('MMMM'),
-}))
 
 function Message({ title, children }: { title?: string; children: string }) {
   return (

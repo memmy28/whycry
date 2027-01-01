@@ -46,7 +46,13 @@ export function StatDropRow({ children }: { children: ReactNode }) {
   return (
     <Box
       component="dl"
-      sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, mt: 2, mb: 2.5 }}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 1,
+        mt: 2,
+        mb: 2.5,
+      }}
     >
       {children}
     </Box>

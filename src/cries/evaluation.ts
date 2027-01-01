@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import type { Cry, CryLevel, CryTime } from './cry'
 import type { CryMonth } from './overview'
 
@@ -120,6 +121,13 @@ export function evaluate(months: CryMonth[], year: number | null): Evaluation {
     leastMonths: monthsWith(Math.min(...counts)),
     monthAverage: shown.length > 0 ? total / shown.length : 0,
   }
+}
+
+/** Cries per day of a month, 0 is January. Days that are still to come do not count. */
+export function getDayAverage(total: number, year: number, month: number): number {
+  const first = dayjs(new Date(year, month, 1))
+  const today = dayjs()
+  return total / (first.isSame(today, 'month') ? today.date() : first.daysInMonth())
 }
 
 export interface DaySummary {

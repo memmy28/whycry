@@ -1,16 +1,21 @@
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
+import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CryCalendar } from '../components/CryCalendar'
 import { CryDistribution } from '../components/CryDistribution'
 import { CryFilterPills } from '../components/CryFilterPills'
 import { CryLevelChart } from '../components/CryLevelChart'
 import { CryReasonChart } from '../components/CryReasonChart'
 import { CryTimeChart } from '../components/CryTimeChart'
+import { FilterMenu } from '../components/FilterMenu'
 import { HappySadChart } from '../components/HappySadChart'
 import { MonthDrops } from '../components/MonthDrops'
+import { PdfHeader } from '../components/PdfHeader'
+import { ShareMenu } from '../components/ShareMenu'
 import { TopDay } from '../components/TopDay'
 import { TotalDrops } from '../components/TotalDrops'
 import { YearMenu } from '../components/YearMenu'
@@ -20,19 +25,48 @@ import {
   countReasons,
   countTimes,
   evaluate,
+  getDayAverage,
   getDistribution,
   getTopDay,
   sumLevels,
 } from '../cries/evaluation'
 import type { EvaluationSection } from '../cries/evaluationSections'
-import { filterMonths, getMonths, NO_FILTERS, type CryFilters } from '../cries/overview'
+import {
+  filterMonths,
+  getMonths,
+  MONTH_OPTIONS,
+  NO_FILTERS,
+  type CryFilters,
+} from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
+import { downloadPdf } from '../evaluationPdf'
 
 export function EvaluationsPage() {
   const { cries, preferences } = useUserData()
+  const background = useTheme().palette.secondary.main
+  const pdfHeaderRef = useRef<HTMLDivElement>(null)
+  /** Each child is one block of the PDF. */
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [pdfStatus, setPdfStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
+
   const currentYear = dayjs().year()
+  const currentMonth = dayjs().month()
   const [year, setYear] = useState<number | null>(currentYear)
+  /** At most one month, and only together with a year. The years are not used. */
   const [filters, setFilters] = useState<CryFilters>(NO_FILTERS)
+  const changeFilters = (changes: Partial<CryFilters>) => setFilters({ ...filters, ...changes })
+
+  /** Leaves out the months that are still to come. */
+  const getMonthOptions = (ofYear: number) =>
+    MONTH_OPTIONS.filter(({ value }) => ofYear < currentYear || value <= currentMonth)
+
+  const changeYear = (newYear: number | null) => {
+    setYear(newYear)
+    const options = newYear === null ? [] : getMonthOptions(newYear)
+    changeFilters({
+      months: filters.months.filter((month) => options.some(({ value }) => value === month)),
+    })
+  }
 
   const months = useMemo(() => getMonths(cries), [cries])
   // The current year can always be picked, the others only if they have cries
@@ -41,23 +75,53 @@ export function EvaluationsPage() {
 
   const shownMonths = useMemo(() => filterMonths(months, filters), [months, filters])
   const shownCries = shownMonths.flatMap((month) => month.cries)
-  /** No matter the filters. */
-  const yearHasCries = cries.some(({ date }) => year === null || Number(date.slice(0, 4)) === year)
+
+  const month = MONTH_OPTIONS.find(({ value }) => value === filters.months[0])
+  /** E.g. " in 2027" or " in January 2027", empty for all years. */
+  const inPeriod = year === null ? '' : ` in ${month ? `${month.label} ` : ''}${year}`
+  /** No matter the other filters. */
+  const periodHasCries = filterMonths(months, { ...NO_FILTERS, months: filters.months }).some(
+    ({ key, cries: monthCries }) =>
+      (year === null || Number(key.slice(0, 4)) === year) && monthCries.length > 0,
+  )
 
   const evaluation = evaluate(shownMonths, year)
   const distribution = getDistribution(shownCries, year)
   const topDay = getTopDay(shownCries, year)
   const isShown = (section: EvaluationSection) => !preferences.hiddenEvaluations.includes(section)
 
+  const pdfTitle = ['My Cries', month?.label, year].filter((part) => part != null).join(' ')
+
+  const handleDownloadPdf = async () => {
+    setPdfStatus('busy')
+    try {
+      await downloadPdf({
+        blocks: [pdfHeaderRef.current!, ...(contentRef.current!.children as Iterable<HTMLElement>)],
+        background,
+        fileName: `${pdfTitle}.pdf`,
+      })
+      setPdfStatus('idle')
+    } catch (error) {
+      console.error(error)
+      setPdfStatus('failed')
+    }
+  }
+
   return (
     <>
-      <Typography
-        variant="h1"
-        sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25 }}
-      >
-        Cry-nalysis
-        <YearMenu years={years} value={year} onChange={setYear} />
-      </Typography>
+      <Stack direction="row" sx={{ alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <Typography
+          variant="h1"
+          // The gap is just small enough for the year and the share button to fit at 360px
+          sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 0.75, rowGap: 1.25 }}
+        >
+          Cry-nalysis
+          <YearMenu years={years} value={year} onChange={changeYear} />
+        </Typography>
+        {evaluation.total > 0 && (
+          <ShareMenu busy={pdfStatus === 'busy'} onDownloadPdf={handleDownloadPdf} />
+        )}
+      </Stack>
       {cries.length > 0 && (
         <Stack
           direction="row"
@@ -67,51 +131,76 @@ export function EvaluationsPage() {
           spacing={0.5}
           sx={{ flexWrap: 'wrap', mt: 1.5, mb: 4 }}
         >
-          <CryFilterPills
-            cries={cries}
-            filters={filters}
-            onChange={(changes) => setFilters({ ...filters, ...changes })}
-          />
+          {year !== null && (
+            <FilterMenu
+              label="Month"
+              options={getMonthOptions(year)}
+              selected={filters.months}
+              onChange={(selected) => changeFilters({ months: selected })}
+              single
+            />
+          )}
+          <CryFilterPills cries={cries} filters={filters} onChange={changeFilters} />
         </Stack>
       )}
-      <TotalDrops {...evaluation} />
-      {evaluation.total === 0 ? (
-        <Box sx={{ mt: 4, textAlign: 'center' }}>
-          <Typography variant="h2" gutterBottom>
-            {yearHasCries ? 'No matching cries' : 'Nothing to cry-nalyze yet'}
-          </Typography>
-          <Typography>
-            {yearHasCries
-              ? `No cries${year === null ? '' : ` in ${year}`} match your filters.`
-              : `No cries logged${year === null ? '' : ` in ${year}`} yet. After your first one, you'll see here when, why and how much you cry.`}
-          </Typography>
-        </Box>
-      ) : (
-        <>
-          {isShown('monthly') && (
-            <CryDistribution
-              months={distribution}
-              lastMonth={year === currentYear ? dayjs().month() : 11}
-            >
-              <MonthDrops {...evaluation} showYear={year === null} />
-            </CryDistribution>
-          )}
-          {isShown('daily') && (
-            <CryCalendar
-              // Forgets the selected day
-              key={year}
-              years={year === null ? years : [year]}
-              days={countDays(shownCries)}
-            >
-              {topDay && <TopDay {...topDay} showYear={year === null} />}
-            </CryCalendar>
-          )}
-          {isShown('levels') && <CryLevelChart counts={sumLevels(distribution)} />}
-          {isShown('reasons') && <CryReasonChart reasons={countReasons(shownCries, year)} />}
-          {isShown('times') && <CryTimeChart counts={countTimes(shownCries, year)} />}
-          {isShown('happySad') && <HappySadChart {...countHappySad(shownCries, year)} />}
-        </>
+      {pdfStatus === 'failed' && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          The PDF could not be created. Please try again.
+        </Alert>
       )}
+      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} filters={filters} />
+      <div ref={contentRef}>
+        <TotalDrops
+          {...evaluation}
+          dayAverage={
+            month && year !== null ? getDayAverage(evaluation.total, year, month.value) : undefined
+          }
+        />
+        {evaluation.total === 0 ? (
+          <Box sx={{ mt: 4, textAlign: 'center' }}>
+            <Typography variant="h2" gutterBottom>
+              {periodHasCries
+                ? 'No matching cries'
+                : month
+                  ? 'Nothing to cry-nalyze'
+                  : 'Nothing to cry-nalyze yet'}
+            </Typography>
+            <Typography>
+              {periodHasCries
+                ? `No cries${inPeriod} match your filters.`
+                : month
+                  ? `No cries logged${inPeriod}.`
+                  : `No cries logged${inPeriod} yet. After your first one, you'll see here when, why and how much you cry.`}
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            {/* These compare the months and days of a whole year */}
+            {!month && isShown('monthly') && (
+              <CryDistribution
+                months={distribution}
+                lastMonth={year === currentYear ? currentMonth : 11}
+              >
+                <MonthDrops {...evaluation} showYear={year === null} />
+              </CryDistribution>
+            )}
+            {!month && isShown('daily') && (
+              <CryCalendar
+                // Forgets the selected day
+                key={year}
+                years={year === null ? years : [year]}
+                days={countDays(shownCries)}
+              >
+                {topDay && <TopDay {...topDay} showYear={year === null} />}
+              </CryCalendar>
+            )}
+            {isShown('levels') && <CryLevelChart counts={sumLevels(distribution)} />}
+            {isShown('reasons') && <CryReasonChart reasons={countReasons(shownCries, year)} />}
+            {isShown('times') && <CryTimeChart counts={countTimes(shownCries, year)} />}
+            {isShown('happySad') && <HappySadChart {...countHappySad(shownCries, year)} />}
+          </>
+        )}
+      </div>
     </>
   )
 }

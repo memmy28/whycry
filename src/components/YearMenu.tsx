@@ -25,10 +25,10 @@ export function YearMenu({ years, value, onChange }: YearMenuProps) {
         aria-expanded={anchor !== null}
         aria-controls={anchor ? id : undefined}
         onClick={(event) => setAnchor(event.currentTarget)}
-        sx={{ gap: 0.5, borderRadius: 1, font: 'inherit', whiteSpace: 'nowrap' }}
+        sx={{ gap: 0.25, borderRadius: 1, font: 'inherit', whiteSpace: 'nowrap' }}
       >
         {getLabel(value)}
-        <CaretDownIcon size={24} weight="fill" />
+        <CaretDownIcon size={20} weight="fill" />
       </ButtonBase>
       <Menu
         id={id}

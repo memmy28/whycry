@@ -1,0 +1,57 @@
+import ButtonBase from '@mui/material/ButtonBase'
+import CircularProgress from '@mui/material/CircularProgress'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import { ExportIcon } from '@phosphor-icons/react'
+import { useId, useState } from 'react'
+import { Pill } from './Pill'
+
+interface ShareMenuProps {
+  /** True while a file is being created. */
+  busy: boolean
+  onDownloadPdf: () => void
+}
+
+/** A pill that opens a menu with the ways to share. */
+export function ShareMenu({ busy, onDownloadPdf }: ShareMenuProps) {
+  const id = useId()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+
+  return (
+    <>
+      <ButtonBase
+        aria-label={busy ? 'Creating the file' : 'Share'}
+        aria-haspopup="menu"
+        aria-expanded={anchor !== null}
+        aria-controls={anchor ? id : undefined}
+        disabled={busy}
+        onClick={(event) => setAnchor(event.currentTarget)}
+        sx={{ flexShrink: 0, mt: 0.75, borderRadius: 999 }}
+      >
+        <Pill filled={false}>
+          {busy ? (
+            <CircularProgress size={16} color="inherit" />
+          ) : (
+            <ExportIcon size={16} weight="bold" />
+          )}
+        </Pill>
+      </ButtonBase>
+      <Menu
+        id={id}
+        anchorEl={anchor}
+        open={anchor !== null}
+        onClose={() => setAnchor(null)}
+        slotProps={{ list: { 'aria-label': 'Share' } }}
+      >
+        <MenuItem
+          onClick={() => {
+            setAnchor(null)
+            onDownloadPdf()
+          }}
+        >
+          Download PDF
+        </MenuItem>
+      </Menu>
+    </>
+  )
+}
