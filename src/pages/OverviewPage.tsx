@@ -2,12 +2,14 @@ import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { ConfettiIcon } from '@phosphor-icons/react'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { CryCard } from '../components/CryCard'
 import { DeleteCryDialog } from '../components/DeleteCryDialog'
+import { DropMessage } from '../components/DropMessage'
 import { FilterMenu } from '../components/FilterMenu'
 import { Pill } from '../components/Pill'
 import { CRY_LEVELS, type Cry } from '../cries/cry'
@@ -57,15 +59,20 @@ export function OverviewPage() {
 
   return (
     <>
-      {/* Only for screen readers: the months are the visible headings */}
-      <Box component="h1" sx={{ position: 'absolute', m: 0, clipPath: 'inset(50%)' }}>
-        Overview
-      </Box>
-
       {months.length === 0 ? (
-        <Message title="Congratulations!">No cries logged yet. Tap the + to add one.</Message>
+        <>
+          <Typography variant="h1">{dayjs().format('MMMM YYYY')}</Typography>
+          <DropMessage icon={ConfettiIcon} title="Congratulations!">
+            No cries logged yet. Tap the + to add one.
+          </DropMessage>
+        </>
       ) : (
         <>
+          {/* Only for screen readers: the months are the visible headings */}
+          <Box component="h1" sx={{ position: 'absolute', m: 0, clipPath: 'inset(50%)' }}>
+            Overview
+          </Box>
+
           <Stack
             direction="row"
             role="group"
