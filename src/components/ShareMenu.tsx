@@ -2,7 +2,7 @@ import ButtonBase from '@mui/material/ButtonBase'
 import CircularProgress from '@mui/material/CircularProgress'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import { ExportIcon } from '@phosphor-icons/react'
+import { DownloadSimpleIcon, ExportIcon } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { Pill } from './Pill'
 
@@ -56,36 +56,44 @@ export function ShareMenu({
         slotProps={{ list: { 'aria-label': 'Share' } }}
       >
         <MenuItem
+          sx={{ gap: 1 }}
           onClick={() => {
             setAnchor(null)
             onShare()
           }}
         >
+          <ExportIcon size={18} weight="bold" />
           Share with friends
         </MenuItem>
         <MenuItem
+          sx={{ gap: 1 }}
           onClick={() => {
             setAnchor(null)
             onDownloadPdf()
           }}
         >
+          <DownloadSimpleIcon size={18} weight="bold" />
           Download PDF
         </MenuItem>
         <MenuItem
+          sx={{ gap: 1 }}
           onClick={() => {
             setAnchor(null)
             onDownloadImage()
           }}
         >
+          <DownloadSimpleIcon size={18} weight="bold" />
           Download image
         </MenuItem>
         {imageCount > 1 && (
           <MenuItem
+            sx={{ gap: 1 }}
             onClick={() => {
               setAnchor(null)
               onDownloadImages()
             }}
           >
+            <DownloadSimpleIcon size={18} weight="bold" />
             Download images ({imageCount})
           </MenuItem>
         )}
