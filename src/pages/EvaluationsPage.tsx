@@ -42,7 +42,7 @@ export function EvaluationsPage() {
         Cry-nalysis
         <YearMenu years={years} value={year} onChange={setYear} />
       </Typography>
-      <StatDrops {...evaluate(months, year)} />
+      <StatDrops {...evaluate(months, year)} showYear={year === null} />
       <CryDistribution
         months={distribution}
         lastMonth={year === currentYear ? dayjs().month() : 11}
