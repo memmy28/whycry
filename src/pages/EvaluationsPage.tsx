@@ -7,7 +7,6 @@ import dayjs from 'dayjs'
 import { useMemo, useRef, useState } from 'react'
 import { CryCalendar } from '../components/CryCalendar'
 import { CryDistribution } from '../components/CryDistribution'
-import { CryFilterPills } from '../components/CryFilterPills'
 import { CryLevelChart } from '../components/CryLevelChart'
 import { CryReasonChart } from '../components/CryReasonChart'
 import { CryTimeChart } from '../components/CryTimeChart'
@@ -15,6 +14,7 @@ import { FilterMenu } from '../components/FilterMenu'
 import { HappySadChart } from '../components/HappySadChart'
 import { MonthDrops } from '../components/MonthDrops'
 import { PdfHeader } from '../components/PdfHeader'
+import { ResetFiltersButton } from '../components/ResetFiltersButton'
 import { ShareMenu } from '../components/ShareMenu'
 import { TopDay } from '../components/TopDay'
 import { TotalDrops } from '../components/TotalDrops'
@@ -31,13 +31,7 @@ import {
   sumLevels,
 } from '../cries/evaluation'
 import { EVALUATION_SECTIONS, type EvaluationSection } from '../cries/evaluationSections'
-import {
-  filterMonths,
-  getMonths,
-  MONTH_OPTIONS,
-  NO_FILTERS,
-  type CryFilters,
-} from '../cries/overview'
+import { filterMonths, getMonths, MONTH_OPTIONS, NO_FILTERS } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
 import { downloadImage, downloadImages } from '../evaluationImage'
 import { downloadPdf, type EvaluationContent } from '../evaluationPdf'
@@ -73,9 +67,8 @@ export function EvaluationsPage() {
   const years = [...new Set([currentYear, ...cries.map(({ date }) => Number(date.slice(0, 4)))])]
     .sort((a, b) => b - a)
   const [year, setYear] = useState(() => getInitialYear(years, currentYear))
-  /** At most one month, and only together with a year. The years are not used. */
-  const [filters, setFilters] = useState<CryFilters>(NO_FILTERS)
-  const changeFilters = (changes: Partial<CryFilters>) => setFilters({ ...filters, ...changes })
+  /** At most one month, and only together with a year. Empty means all months. */
+  const [selectedMonths, setSelectedMonths] = useState<number[]>([])
 
   /** Leaves out the months that are still to come. */
   const getMonthOptions = (ofYear: number) =>
@@ -85,24 +78,22 @@ export function EvaluationsPage() {
     setYear(newYear)
     sessionStorage.setItem(YEAR_KEY, String(newYear ?? ALL_YEARS))
     const options = newYear === null ? [] : getMonthOptions(newYear)
-    changeFilters({
-      months: filters.months.filter((month) => options.some(({ value }) => value === month)),
-    })
+    setSelectedMonths(
+      selectedMonths.filter((month) => options.some(({ value }) => value === month)),
+    )
   }
 
   const months = useMemo(() => getMonths(cries), [cries])
 
-  const shownMonths = useMemo(() => filterMonths(months, filters), [months, filters])
+  const shownMonths = useMemo(
+    () => filterMonths(months, { ...NO_FILTERS, months: selectedMonths }),
+    [months, selectedMonths],
+  )
   const shownCries = shownMonths.flatMap((month) => month.cries)
 
-  const month = MONTH_OPTIONS.find(({ value }) => value === filters.months[0])
+  const month = MONTH_OPTIONS.find(({ value }) => value === selectedMonths[0])
   /** E.g. " in 2027" or " in January 2027", empty for all years. */
   const inPeriod = year === null ? '' : ` in ${month ? `${month.label} ` : ''}${year}`
-  /** No matter the other filters. */
-  const periodHasCries = filterMonths(months, { ...NO_FILTERS, months: filters.months }).some(
-    ({ key, cries: monthCries }) =>
-      (year === null || Number(key.slice(0, 4)) === year) && monthCries.length > 0,
-  )
 
   const evaluation = evaluate(shownMonths, year)
   const distribution = getDistribution(shownCries, year)
@@ -153,7 +144,7 @@ export function EvaluationsPage() {
           />
         )}
       </Stack>
-      {cries.length > 0 && (
+      {cries.length > 0 && year !== null && (
         <Stack
           direction="row"
           role="group"
@@ -162,16 +153,14 @@ export function EvaluationsPage() {
           spacing={0.5}
           sx={{ flexWrap: 'wrap', mt: 1.5, mb: 4 }}
         >
-          {year !== null && (
-            <FilterMenu
-              label="Month"
-              options={getMonthOptions(year)}
-              selected={filters.months}
-              onChange={(selected) => changeFilters({ months: selected })}
-              single
-            />
-          )}
-          <CryFilterPills cries={cries} filters={filters} onChange={changeFilters} />
+          <FilterMenu
+            label="Month"
+            options={getMonthOptions(year)}
+            selected={selectedMonths}
+            onChange={setSelectedMonths}
+            single
+          />
+          {month && <ResetFiltersButton onClick={() => setSelectedMonths([])} />}
         </Stack>
       )}
       {downloadStatus === 'failed' && (
@@ -179,7 +168,7 @@ export function EvaluationsPage() {
           The file could not be created. Please try again.
         </Alert>
       )}
-      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} filters={filters} />
+      <PdfHeader ref={pdfHeaderRef} title={pdfTitle} />
       <div ref={contentRef}>
         <TotalDrops
           {...evaluation}
@@ -190,18 +179,12 @@ export function EvaluationsPage() {
         {evaluation.total === 0 ? (
           <Box sx={{ mt: 4, textAlign: 'center' }}>
             <Typography variant="h2" gutterBottom>
-              {periodHasCries
-                ? 'No matching cries'
-                : month
-                  ? 'Nothing to cry-nalyze'
-                  : 'Nothing to cry-nalyze yet'}
+              {month ? 'Nothing to cry-nalyze' : 'Nothing to cry-nalyze yet'}
             </Typography>
             <Typography>
-              {periodHasCries
-                ? `No cries${inPeriod} match your filters.`
-                : month
-                  ? `No cries logged${inPeriod}.`
-                  : `No cries logged${inPeriod} yet. After your first one, you'll see here when, why and how much you cry.`}
+              {month
+                ? `No cries logged${inPeriod}.`
+                : `No cries logged${inPeriod} yet. After your first one, you'll see here when, why and how much you cry.`}
             </Typography>
           </Box>
         ) : (
