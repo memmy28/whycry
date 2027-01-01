@@ -13,7 +13,6 @@ const DEV_USER: AppUser = {
   uid: DEV_USER_UID,
   displayName: 'Dev User',
   email: null,
-  photoURL: null,
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

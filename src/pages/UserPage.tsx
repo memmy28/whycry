@@ -8,7 +8,6 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
-import { UserAvatar } from '../components/UserAvatar'
 import type { Cry } from '../cries/cry'
 import { useUserData } from '../cries/UserDataContext'
 
@@ -44,23 +43,18 @@ export function UserPage() {
     <>
       <Typography variant="h1">User</Typography>
       <Stack spacing={3} sx={{ mt: 2 }}>
-        <Stack
-          direction="row"
-          spacing={2}
+        <Box
           sx={{
-            alignItems: 'center',
             p: 1.5,
             border: 2,
             borderColor: 'primary.main',
             borderRadius: 1,
+            overflowWrap: 'anywhere',
           }}
         >
-          <UserAvatar photoURL={user?.photoURL ?? null} />
-          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-            <Typography variant="h2">{user?.displayName ?? 'Signed in'}</Typography>
-            {user?.email && <Typography>{user.email}</Typography>}
-          </Box>
-        </Stack>
+          <Typography variant="h2">{user?.displayName ?? 'Signed in'}</Typography>
+          {user?.email && <Typography>{user.email}</Typography>}
+        </Box>
 
         <section aria-labelledby="your-cries">
           <Typography variant="h2" id="your-cries" gutterBottom>
