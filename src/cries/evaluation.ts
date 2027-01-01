@@ -1,3 +1,4 @@
+import type { Cry, CryLevel } from './cry'
 import type { CryMonth } from './overview'
 
 export interface Evaluation {
@@ -6,6 +7,19 @@ export interface Evaluation {
   most: number[]
   /** Months with the fewest cries, which can be none at all. */
   least: number[]
+}
+
+/** How many cries of each level a month has. */
+export type MonthDistribution = Record<CryLevel, number>
+
+/** The cries of each calendar month, in one year or in all years together (`null`). */
+export function getDistribution(cries: Cry[], year: number | null): MonthDistribution[] {
+  const months = Array.from({ length: 12 }, () => ({ strong: 0, medium: 0, light: 0, teary: 0 }))
+  for (const { date, level } of cries) {
+    if (year !== null && Number(date.slice(0, 4)) !== year) continue
+    months[Number(date.slice(5, 7)) - 1][level]++
+  }
+  return months
 }
 
 /**

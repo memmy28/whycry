@@ -1,9 +1,10 @@
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
+import { CryDistribution } from '../components/CryDistribution'
 import { StatDrops } from '../components/StatDrops'
 import { YearMenu } from '../components/YearMenu'
-import { evaluate } from '../cries/evaluation'
+import { evaluate, getDistribution } from '../cries/evaluation'
 import { getMonths } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
 
@@ -27,6 +28,10 @@ export function EvaluationsPage() {
         <YearMenu years={years} value={year} onChange={setYear} />
       </Typography>
       <StatDrops {...evaluate(months, year)} />
+      <CryDistribution
+        months={getDistribution(cries, year)}
+        lastMonth={year === currentYear ? dayjs().month() : 11}
+      />
     </>
   )
 }
