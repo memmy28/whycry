@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box'
-import ButtonBase from '@mui/material/ButtonBase'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { ConfettiIcon } from '@phosphor-icons/react'
@@ -8,19 +7,20 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { CryCard } from '../components/CryCard'
+import { CryFilterPills } from '../components/CryFilterPills'
 import { DeleteCryDialog } from '../components/DeleteCryDialog'
 import { DropMessage } from '../components/DropMessage'
 import { FilterMenu } from '../components/FilterMenu'
-import { Pill } from '../components/Pill'
-import { CRY_LEVELS, type Cry } from '../cries/cry'
-import { filterMonths, getMonths, NO_FILTERS, type CryFilters } from '../cries/overview'
+import type { Cry } from '../cries/cry'
+import {
+  filterMonths,
+  getMonths,
+  MONTH_OPTIONS,
+  NO_FILTERS,
+  type CryFilters,
+} from '../cries/overview'
 import { deleteCry } from '../cries/storage'
 import { useUserData } from '../cries/UserDataContext'
-
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, month) => ({
-  value: month,
-  label: dayjs(new Date(2000, month, 1)).format('MMMM'),
-}))
 
 function Message({ title, children }: { title?: string; children: string }) {
   return (
@@ -57,9 +57,6 @@ export function OverviewPage() {
   const yearOptions = [...new Set(months.map(({ key }) => Number(key.slice(0, 4))))].map(
     (year) => ({ value: year, label: String(year) }),
   )
-  const reasonOptions = [...new Set(cries.flatMap(({ reasons }) => reasons))]
-    .sort((a, b) => a.localeCompare(b))
-    .map((reason) => ({ value: reason, label: reason }))
 
   /** Months without any cries, no matter the filters. */
   const crylessMonths = new Set(
@@ -90,8 +87,11 @@ export function OverviewPage() {
               flexWrap: 'wrap',
               columnGap: '2px',
               rowGap: 0.5,
-              // Stretch the pills so that each line is as wide as the cards
-              '& > button, & > button > :first-of-type': { flexGrow: 1 },
+              // Stretch the pills so that each line is as wide as the cards, except for the reset button
+              '& > button:not([aria-label="Reset filters"])': {
+                flexGrow: 1,
+                '& > :first-of-type': { flexGrow: 1 },
+              },
             }}
           >
             <FilterMenu
@@ -106,25 +106,7 @@ export function OverviewPage() {
               selected={filters.months}
               onChange={(selected) => changeFilters({ months: selected })}
             />
-            <FilterMenu
-              label="Reasons"
-              options={reasonOptions}
-              selected={filters.reasons}
-              onChange={(reasons) => changeFilters({ reasons })}
-            />
-            <FilterMenu
-              label="Level"
-              options={CRY_LEVELS}
-              selected={filters.levels}
-              onChange={(levels) => changeFilters({ levels })}
-            />
-            <ButtonBase
-              aria-pressed={filters.excludeHappy}
-              onClick={() => changeFilters({ excludeHappy: !filters.excludeHappy })}
-              sx={{ borderRadius: 999 }}
-            >
-              <Pill filled={filters.excludeHappy}>Exclude Happy-Cries</Pill>
-            </ButtonBase>
+            <CryFilterPills cries={cries} filters={filters} onChange={changeFilters} />
           </Stack>
 
           {shownMonths.length === 0 && <Message>No months match your filters.</Message>}
