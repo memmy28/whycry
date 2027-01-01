@@ -30,7 +30,7 @@ import {
   getTopDay,
   sumLevels,
 } from '../cries/evaluation'
-import type { EvaluationSection } from '../cries/evaluationSections'
+import { EVALUATION_SECTIONS, type EvaluationSection } from '../cries/evaluationSections'
 import {
   filterMonths,
   getMonths,
@@ -39,8 +39,8 @@ import {
   type CryFilters,
 } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
-import { downloadImage } from '../evaluationImage'
-import { downloadPdf } from '../evaluationPdf'
+import { downloadImage, downloadImages } from '../evaluationImage'
+import { downloadPdf, type EvaluationContent } from '../evaluationPdf'
 
 /** Keeps the picked year when the page is refreshed, until the app is closed. */
 const YEAR_KEY = 'whycry.evaluationYear'
@@ -107,19 +107,22 @@ export function EvaluationsPage() {
   const evaluation = evaluate(shownMonths, year)
   const distribution = getDistribution(shownCries, year)
   const topDay = getTopDay(shownCries, year)
-  const isShown = (section: EvaluationSection) => !preferences.hiddenEvaluations.includes(section)
+  const isShown = (section: EvaluationSection) =>
+    !preferences.hiddenEvaluations.includes(section) &&
+    // These compare the months and days of a whole year
+    !(month && (section === 'monthly' || section === 'daily'))
 
   const pdfTitle = [getOwner(preferences.displayName), 'Cries', month?.label, year].filter((part) => part != null).join(' ')
 
-  const handleDownload = async (type: 'pdf' | 'png') => {
+  const handleDownload = async (download: (content: EvaluationContent) => Promise<void>) => {
     setDownloadStatus('busy')
-    const download = type === 'pdf' ? downloadPdf : downloadImage
     try {
       await download({
         header: pdfHeaderRef.current!,
         blocks: [...(contentRef.current!.children as Iterable<HTMLElement>)],
         background,
-        fileName: `${pdfTitle}.${type}`,
+        title: pdfTitle,
+        period: year === null ? '' : month ? `(${month.label.slice(0, 3)} ${year})` : String(year),
       })
       setDownloadStatus('idle')
     } catch (error) {
@@ -142,8 +145,11 @@ export function EvaluationsPage() {
         {evaluation.total > 0 && (
           <ShareMenu
             busy={downloadStatus === 'busy'}
-            onDownloadPdf={() => handleDownload('pdf')}
-            onDownloadImage={() => handleDownload('png')}
+            onDownloadPdf={() => handleDownload(downloadPdf)}
+            onDownloadImage={() => handleDownload(downloadImage)}
+            // One more for the main heading with the drops below it
+            imageCount={EVALUATION_SECTIONS.filter(isShown).length + 1}
+            onDownloadImages={() => handleDownload(downloadImages)}
           />
         )}
       </Stack>
@@ -200,8 +206,7 @@ export function EvaluationsPage() {
           </Box>
         ) : (
           <>
-            {/* These compare the months and days of a whole year */}
-            {!month && isShown('monthly') && (
+            {isShown('monthly') && (
               <CryDistribution
                 months={distribution}
                 lastMonth={year === currentYear ? currentMonth : 11}
@@ -209,7 +214,7 @@ export function EvaluationsPage() {
                 <MonthDrops {...evaluation} showYear={year === null} />
               </CryDistribution>
             )}
-            {!month && isShown('daily') && (
+            {isShown('daily') && (
               <CryCalendar
                 // Forgets the selected day
                 key={year}

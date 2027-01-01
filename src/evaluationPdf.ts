@@ -36,11 +36,14 @@ export interface EvaluationContent {
   blocks: HTMLElement[]
   /** Hex color. */
   background: string
-  fileName: string
+  /** The name of the file, without its ending. */
+  title: string
+  /** Follows the headings of separate images, e.g. "2027" or "(Dec 2027)". Can be empty. */
+  period: string
 }
 
 /** Takes a picture of each block as it looks on screen and downloads them as a PDF. */
-export async function downloadPdf({ header, blocks, background, fileName }: EvaluationContent) {
+export async function downloadPdf({ header, blocks, background, title }: EvaluationContent) {
   // Only loaded when needed, since most visits do not create a PDF
   const [{ getFontEmbedCSS, toCanvas }, { jsPDF }] = await Promise.all([
     import('html-to-image'),
@@ -80,5 +83,5 @@ export async function downloadPdf({ header, blocks, background, fileName }: Eval
     y += height + GAP
   }
 
-  pdf.save(fileName)
+  pdf.save(`${title}.pdf`)
 }

@@ -11,10 +11,19 @@ interface ShareMenuProps {
   busy: boolean
   onDownloadPdf: () => void
   onDownloadImage: () => void
+  /** How many images there are if each heading gets its own. */
+  imageCount: number
+  onDownloadImages: () => void
 }
 
 /** A pill that opens a menu with the ways to share. */
-export function ShareMenu({ busy, onDownloadPdf, onDownloadImage }: ShareMenuProps) {
+export function ShareMenu({
+  busy,
+  onDownloadPdf,
+  onDownloadImage,
+  imageCount,
+  onDownloadImages,
+}: ShareMenuProps) {
   const id = useId()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
@@ -60,6 +69,16 @@ export function ShareMenu({ busy, onDownloadPdf, onDownloadImage }: ShareMenuPro
         >
           Download image
         </MenuItem>
+        {imageCount > 1 && (
+          <MenuItem
+            onClick={() => {
+              setAnchor(null)
+              onDownloadImages()
+            }}
+          >
+            Download images ({imageCount})
+          </MenuItem>
+        )}
       </Menu>
     </>
   )
