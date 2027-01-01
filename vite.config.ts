@@ -16,8 +16,8 @@ export default defineConfig({
         lang: 'en',
         start_url: '/',
         display: 'standalone',
-        // Keep in sync with src/theme.ts and index.html
-        theme_color: '#30445b',
+        // Keep in sync with src/themes.ts and index.html
+        theme_color: '#243342',
         background_color: '#c8e4ee',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },

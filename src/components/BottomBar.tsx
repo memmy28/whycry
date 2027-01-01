@@ -9,7 +9,7 @@ import {
 } from '@phosphor-icons/react'
 import { Link, useLocation } from 'react-router'
 import { NEW_CRY_FORM_ID } from '../newCryForm'
-import { CONTENT_WIDTH, DISPLAY_FONT, GRADIENT_BOTTOM } from '../theme'
+import { CONTENT_WIDTH, DISPLAY_FONT } from '../theme'
 import { Drop, DROP_MASK } from './Drop'
 
 /** Height below the line, without the safe area. */
@@ -107,7 +107,7 @@ export function BottomBar() {
         pb: 'env(safe-area-inset-bottom)',
         borderTop: 2,
         borderColor: 'primary.main',
-        bgcolor: GRADIENT_BOTTOM,
+        bgcolor: 'secondary.main',
       }}
     >
       <Box

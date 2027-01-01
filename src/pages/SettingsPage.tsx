@@ -1,5 +1,6 @@
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { DisplaySettings } from '../components/DisplaySettings'
 import { ReasonSettings } from '../components/ReasonSettings'
 import { TimeSettings } from '../components/TimeSettings'
 
@@ -16,12 +17,7 @@ export function SettingsPage() {
           </Typography>
           <Typography>Evaluation settings will be added soon.</Typography>
         </section>
-        <section aria-labelledby="display-settings">
-          <Typography variant="h2" id="display-settings" gutterBottom>
-            Display
-          </Typography>
-          <Typography>Display settings will be added soon.</Typography>
-        </section>
+        <DisplaySettings />
       </Stack>
     </>
   )

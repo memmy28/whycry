@@ -20,6 +20,7 @@ import {
   writeLocalCries,
   writeLocalPreferences,
 } from './localStorage'
+import { DEFAULT_THEME } from '../themes'
 import { DEFAULT_START_HOURS, type StartHours, type TimeFormat } from './times'
 
 // Firestore layout, see also firestore.rules:
@@ -35,6 +36,8 @@ export interface Preferences {
   reasonLabels: string[]
   timeFormat: TimeFormat
   startHours: StartHours
+  /** Name of one of the themes in themes.ts. */
+  theme: string
 }
 
 const DEFAULT_PREFERENCES: Preferences = {
@@ -43,6 +46,7 @@ const DEFAULT_PREFERENCES: Preferences = {
   reasonLabels: [],
   timeFormat: '24h',
   startHours: DEFAULT_START_HOURS,
+  theme: DEFAULT_THEME.name,
 }
 
 /** How long to wait for the server before a save counts as queued, e.g. when offline. */
