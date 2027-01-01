@@ -102,6 +102,9 @@ export function EvaluationsPage() {
     !preferences.hiddenEvaluations.includes(section) &&
     // These compare the months and days of a whole year
     !(month && (section === 'monthly' || section === 'daily'))
+  /** For a whole year, this day is part of the daily distribution. */
+  const showsTopDay =
+    month !== undefined && topDay !== null && !preferences.hiddenEvaluations.includes('daily')
 
   const pdfTitle = [getOwner(preferences.displayName), 'Cries', month?.label, year].filter((part) => part != null).join(' ')
 
@@ -139,7 +142,7 @@ export function EvaluationsPage() {
             onDownloadPdf={() => handleDownload(downloadPdf)}
             onDownloadImage={() => handleDownload(downloadImage)}
             // One more for the main heading with the drops below it
-            imageCount={EVALUATION_SECTIONS.filter(isShown).length + 1}
+            imageCount={EVALUATION_SECTIONS.filter(isShown).length + (showsTopDay ? 2 : 1)}
             onDownloadImages={() => handleDownload(downloadImages)}
           />
         )}
@@ -189,6 +192,11 @@ export function EvaluationsPage() {
           </Box>
         ) : (
           <>
+            {showsTopDay && (
+              <Box component="section" aria-labelledby="top-day" sx={{ mt: 4 }}>
+                <TopDay {...topDay} showYear={false} />
+              </Box>
+            )}
             {isShown('monthly') && (
               <CryDistribution
                 months={distribution}
