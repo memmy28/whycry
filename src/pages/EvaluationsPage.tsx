@@ -2,9 +2,10 @@ import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { CryDistribution } from '../components/CryDistribution'
+import { CryLevelChart } from '../components/CryLevelChart'
 import { StatDrops } from '../components/StatDrops'
 import { YearMenu } from '../components/YearMenu'
-import { evaluate, getDistribution } from '../cries/evaluation'
+import { evaluate, getDistribution, sumLevels } from '../cries/evaluation'
 import { getMonths } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
 
@@ -18,6 +19,8 @@ export function EvaluationsPage() {
   const years = [...new Set([currentYear, ...cries.map(({ date }) => Number(date.slice(0, 4)))])]
     .sort((a, b) => b - a)
 
+  const distribution = getDistribution(cries, year)
+
   return (
     <>
       <Typography
@@ -29,9 +32,10 @@ export function EvaluationsPage() {
       </Typography>
       <StatDrops {...evaluate(months, year)} />
       <CryDistribution
-        months={getDistribution(cries, year)}
+        months={distribution}
         lastMonth={year === currentYear ? dayjs().month() : 11}
       />
+      <CryLevelChart counts={sumLevels(distribution)} />
     </>
   )
 }

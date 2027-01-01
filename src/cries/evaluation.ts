@@ -9,17 +9,29 @@ export interface Evaluation {
   least: number[]
 }
 
-/** How many cries of each level a month has. */
-export type MonthDistribution = Record<CryLevel, number>
+/** How many cries there are of each level. */
+export type LevelCounts = Record<CryLevel, number>
 
 /** The cries of each calendar month, in one year or in all years together (`null`). */
-export function getDistribution(cries: Cry[], year: number | null): MonthDistribution[] {
+export function getDistribution(cries: Cry[], year: number | null): LevelCounts[] {
   const months = Array.from({ length: 12 }, () => ({ strong: 0, medium: 0, light: 0, teary: 0 }))
   for (const { date, level } of cries) {
     if (year !== null && Number(date.slice(0, 4)) !== year) continue
     months[Number(date.slice(5, 7)) - 1][level]++
   }
   return months
+}
+
+/** Adds up the levels of several months. */
+export function sumLevels(months: LevelCounts[]): LevelCounts {
+  const sum = { strong: 0, medium: 0, light: 0, teary: 0 }
+  for (const counts of months) {
+    sum.strong += counts.strong
+    sum.medium += counts.medium
+    sum.light += counts.light
+    sum.teary += counts.teary
+  }
+  return sum
 }
 
 /**

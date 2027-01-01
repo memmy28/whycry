@@ -1,26 +1,15 @@
 import Box from '@mui/material/Box'
-import type { Theme } from '@mui/material/styles'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
-import { CRY_LEVELS, type CryLevel } from '../cries/cry'
-import type { MonthDistribution } from '../cries/evaluation'
+import type { LevelCounts } from '../cries/evaluation'
+import { CHART_LEVELS } from './levelColors'
+import { LevelLegend } from './LevelLegend'
 
 const PLOT_HEIGHT = 200
 /** Keeps a single cry from filling the whole height. */
 const MIN_AXIS_END = 4
 const MAX_AXIS_STEPS = 4
-
-/** The stronger the cry, the darker: how much of the dark color is mixed into the light one. */
-const LEVEL_SHADES: Record<CryLevel, number> = { strong: 100, medium: 70, light: 38, teary: 0 }
-
-/** From the bottom of a bar to its top. */
-const SEGMENTS = CRY_LEVELS.toReversed().map(({ value, label }) => ({
-  value,
-  label,
-  color: ({ palette }: Theme) =>
-    `color-mix(in srgb, ${palette.primary.main} ${LEVEL_SHADES[value]}%, ${palette.secondary.main})`,
-}))
 
 /** Round numbers from 0 to at least the highest count. */
 function getTicks(highest: number) {
@@ -31,12 +20,12 @@ function getTicks(highest: number) {
   return Array.from({ length: Math.ceil(end / step) + 1 }, (_, index) => index * step)
 }
 
-const getTotal = (counts: MonthDistribution) =>
-  SEGMENTS.reduce((sum, { value }) => sum + counts[value], 0)
+const getTotal = (counts: LevelCounts) =>
+  CHART_LEVELS.reduce((sum, { value }) => sum + counts[value], 0)
 
 interface CryDistributionProps {
   /** One entry for each month, from January to December. */
-  months: MonthDistribution[]
+  months: LevelCounts[]
   /** Months after this one are still to come, 0 is January. */
   lastMonth: number
 }
@@ -93,10 +82,10 @@ export function CryDistribution({ months, lastMonth }: CryDistributionProps) {
               const name = dayjs(new Date(2000, month, 1)).format('MMMM')
               const total = getTotal(counts)
               const upcoming = month > lastMonth
-              const segments = SEGMENTS.filter(({ value }) => counts[value] > 0)
+              const levels = CHART_LEVELS.filter(({ value }) => counts[value] > 0)
               const details = [
                 `${name}: ${total === 0 ? 'no cries' : total === 1 ? '1 cry' : `${total} cries`}`,
-                ...segments.toReversed().map(({ value, label }) => `${label}: ${counts[value]}`),
+                ...levels.toReversed().map(({ value, label }) => `${label}: ${counts[value]}`),
               ]
 
               return (
@@ -142,7 +131,7 @@ export function CryDistribution({ months, lastMonth }: CryDistributionProps) {
                           borderRadius: '6px 6px 0 0',
                         }}
                       >
-                        {segments.map(({ value, color }, index) => (
+                        {levels.map(({ value, color }, index) => (
                           <Box
                             key={value}
                             sx={{
@@ -175,36 +164,7 @@ export function CryDistribution({ months, lastMonth }: CryDistributionProps) {
         </Box>
         <Box sx={{ mt: 3.5, textAlign: 'right' }}>Month</Box>
 
-        <Box
-          component="ul"
-          aria-label="Colors"
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            columnGap: 1.5,
-            rowGap: 0.5,
-            m: 0,
-            mt: 1,
-            p: 0,
-            listStyle: 'none',
-          }}
-        >
-          {SEGMENTS.map(({ value, label, color }) => (
-            <Box component="li" key={value} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Box
-                sx={{
-                  width: 14,
-                  height: 14,
-                  bgcolor: color,
-                  border: 2,
-                  borderColor: 'primary.main',
-                  borderRadius: '4px',
-                }}
-              />
-              {label}
-            </Box>
-          ))}
-        </Box>
+        <LevelLegend />
       </Box>
     </Box>
   )
