@@ -12,6 +12,7 @@ import {
 import { DEV_USER_UID } from '../auth/AuthContext'
 import { db } from '../firebase'
 import type { Cry } from './cry'
+import type { EvaluationSection } from './evaluationSections'
 import {
   isImported,
   markImported,
@@ -38,6 +39,8 @@ export interface Preferences {
   startHours: StartHours
   /** Name of one of the themes in themes.ts. */
   theme: string
+  /** Sections that are left out of the evaluations page. */
+  hiddenEvaluations: EvaluationSection[]
 }
 
 const DEFAULT_PREFERENCES: Preferences = {
@@ -47,6 +50,7 @@ const DEFAULT_PREFERENCES: Preferences = {
   timeFormat: '24h',
   startHours: DEFAULT_START_HOURS,
   theme: DEFAULT_THEME.name,
+  hiddenEvaluations: [],
 }
 
 /** How long to wait for the server before a save counts as queued, e.g. when offline. */

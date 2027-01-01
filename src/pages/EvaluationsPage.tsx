@@ -21,11 +21,12 @@ import {
   getTopDay,
   sumLevels,
 } from '../cries/evaluation'
+import type { EvaluationSection } from '../cries/evaluationSections'
 import { getMonths } from '../cries/overview'
 import { useUserData } from '../cries/UserDataContext'
 
 export function EvaluationsPage() {
-  const { cries } = useUserData()
+  const { cries, preferences } = useUserData()
   const currentYear = dayjs().year()
   const [year, setYear] = useState<number | null>(currentYear)
 
@@ -37,6 +38,7 @@ export function EvaluationsPage() {
   const evaluation = evaluate(months, year)
   const distribution = getDistribution(cries, year)
   const topDay = getTopDay(cries, year)
+  const isShown = (section: EvaluationSection) => !preferences.hiddenEvaluations.includes(section)
 
   return (
     <>
@@ -48,24 +50,28 @@ export function EvaluationsPage() {
         <YearMenu years={years} value={year} onChange={setYear} />
       </Typography>
       <TotalDrops {...evaluation} />
-      <CryDistribution
-        months={distribution}
-        lastMonth={year === currentYear ? dayjs().month() : 11}
-      >
-        <MonthDrops {...evaluation} showYear={year === null} />
-      </CryDistribution>
-      <CryCalendar
-        // Forgets the selected day
-        key={year}
-        years={year === null ? years : [year]}
-        days={countDays(cries)}
-      >
-        {topDay && <TopDay {...topDay} showYear={year === null} />}
-      </CryCalendar>
-      <CryLevelChart counts={sumLevels(distribution)} />
-      <CryReasonChart reasons={countReasons(cries, year)} />
-      <CryTimeChart counts={countTimes(cries, year)} />
-      <HappySadChart {...countHappySad(cries, year)} />
+      {isShown('monthly') && (
+        <CryDistribution
+          months={distribution}
+          lastMonth={year === currentYear ? dayjs().month() : 11}
+        >
+          <MonthDrops {...evaluation} showYear={year === null} />
+        </CryDistribution>
+      )}
+      {isShown('daily') && (
+        <CryCalendar
+          // Forgets the selected day
+          key={year}
+          years={year === null ? years : [year]}
+          days={countDays(cries)}
+        >
+          {topDay && <TopDay {...topDay} showYear={year === null} />}
+        </CryCalendar>
+      )}
+      {isShown('levels') && <CryLevelChart counts={sumLevels(distribution)} />}
+      {isShown('reasons') && <CryReasonChart reasons={countReasons(cries, year)} />}
+      {isShown('times') && <CryTimeChart counts={countTimes(cries, year)} />}
+      {isShown('happySad') && <HappySadChart {...countHappySad(cries, year)} />}
     </>
   )
 }

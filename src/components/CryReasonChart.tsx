@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { ReasonCount } from '../cries/evaluation'
+import { EVALUATION_TITLES } from '../cries/evaluationSections'
 import { Pill } from './Pill'
 
 /** Space after the longest bar for its number. */
@@ -13,7 +14,7 @@ export function CryReasonChart({ reasons }: { reasons: ReasonCount[] }) {
   return (
     <Box component="section" aria-labelledby="cry-reason-chart" sx={{ mt: 4 }}>
       <Typography variant="h2" id="cry-reason-chart" gutterBottom>
-        Cry-Reasons
+        {EVALUATION_TITLES.reasons}
       </Typography>
       {reasons.length === 0 ? (
         <Typography>No cries to show yet.</Typography>

@@ -5,6 +5,7 @@ import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { DisplaySettings } from '../components/DisplaySettings'
+import { EvaluationSettings } from '../components/EvaluationSettings'
 import { ReasonSettings } from '../components/ReasonSettings'
 import { ResetSettingsDialog } from '../components/ResetSettingsDialog'
 import { TimeSettings } from '../components/TimeSettings'
@@ -20,12 +21,7 @@ export function SettingsPage() {
       <Stack spacing={3} sx={{ mt: 2 }}>
         <ReasonSettings />
         <TimeSettings />
-        <section aria-labelledby="evaluation-settings">
-          <Typography variant="h2" id="evaluation-settings" gutterBottom>
-            Cry-nalysis
-          </Typography>
-          <Typography>Evaluation settings will be added soon.</Typography>
-        </section>
+        <EvaluationSettings />
         <DisplaySettings />
         <Button
           variant="contained"

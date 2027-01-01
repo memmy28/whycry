@@ -3,6 +3,7 @@ import type { Theme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import { useState, type ReactNode } from 'react'
+import { EVALUATION_TITLES } from '../cries/evaluationSections'
 
 /** Six months never take more weeks than this. */
 const WEEKS = 28
@@ -110,7 +111,7 @@ export function CryCalendar({ years, days, children }: CryCalendarProps) {
   return (
     <Box component="section" aria-labelledby="cry-calendar" sx={{ mt: 4 }}>
       <Typography variant="h2" id="cry-calendar" gutterBottom>
-        Daily Cry-Distribution
+        {EVALUATION_TITLES.daily}
       </Typography>
       {children}
       <Box

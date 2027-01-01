@@ -4,6 +4,7 @@ import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import type { ReactNode } from 'react'
 import type { LevelCounts } from '../cries/evaluation'
+import { EVALUATION_TITLES } from '../cries/evaluationSections'
 import { ChartLegend } from './ChartLegend'
 import { CHART_LEVELS } from './levelColors'
 
@@ -41,7 +42,7 @@ export function CryDistribution({ months, lastMonth, children }: CryDistribution
   return (
     <Box component="section" aria-labelledby="cry-distribution" sx={{ mt: 4 }}>
       <Typography variant="h2" id="cry-distribution" gutterBottom>
-        Monthly Cry-Distribution
+        {EVALUATION_TITLES.monthly}
       </Typography>
       {children}
       <Box sx={{ fontSize: '0.75rem', lineHeight: 1.3 }}>

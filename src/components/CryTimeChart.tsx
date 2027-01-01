@@ -3,6 +3,7 @@ import Typography from '@mui/material/Typography'
 import { MoonStarsIcon, SunDimIcon, SunHorizonIcon, SunIcon, type Icon } from '@phosphor-icons/react'
 import { CRY_TIMES, type CryTime } from '../cries/cry'
 import type { TimeCounts } from '../cries/evaluation'
+import { EVALUATION_TITLES } from '../cries/evaluationSections'
 
 const PLOT_HEIGHT = 190
 /** Lower than the highest bar, which sticks out of the sky. */
@@ -31,7 +32,7 @@ export function CryTimeChart({ counts }: { counts: TimeCounts }) {
   return (
     <Box component="section" aria-labelledby="cry-time-chart" sx={{ mt: 4 }}>
       <Typography variant="h2" id="cry-time-chart" gutterBottom>
-        Cry-Times
+        {EVALUATION_TITLES.times}
       </Typography>
       <Box sx={{ fontSize: '0.75rem', lineHeight: 1.3 }}>
         <Box sx={{ position: 'relative' }}>
