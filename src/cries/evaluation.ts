@@ -1,4 +1,4 @@
-import type { Cry, CryLevel } from './cry'
+import type { Cry, CryLevel, CryTime } from './cry'
 import type { CryMonth } from './overview'
 
 export interface Evaluation {
@@ -50,6 +50,19 @@ export function countHappySad(cries: Cry[], year: number | null): HappySadCounts
 export function countDays(cries: Cry[]): Map<string, number> {
   const counts = new Map<string, number>()
   for (const { date } of cries) counts.set(date, (counts.get(date) ?? 0) + 1)
+  return counts
+}
+
+/** `unknown` are the cries without a time. */
+export type TimeCounts = Record<CryTime | 'unknown', number>
+
+/** How many cries there are at each time of day, in one year or in all years (`null`). */
+export function countTimes(cries: Cry[], year: number | null): TimeCounts {
+  const counts = { morning: 0, noon: 0, afternoon: 0, evening: 0, night: 0, unknown: 0 }
+  for (const { date, time } of cries) {
+    if (year !== null && Number(date.slice(0, 4)) !== year) continue
+    counts[time ?? 'unknown']++
+  }
   return counts
 }
 

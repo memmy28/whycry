@@ -5,6 +5,7 @@ import { CryCalendar } from '../components/CryCalendar'
 import { CryDistribution } from '../components/CryDistribution'
 import { CryLevelChart } from '../components/CryLevelChart'
 import { CryReasonChart } from '../components/CryReasonChart'
+import { CryTimeChart } from '../components/CryTimeChart'
 import { HappySadChart } from '../components/HappySadChart'
 import { StatDrops } from '../components/StatDrops'
 import { YearMenu } from '../components/YearMenu'
@@ -12,6 +13,7 @@ import {
   countDays,
   countHappySad,
   countReasons,
+  countTimes,
   evaluate,
   getDistribution,
   sumLevels,
@@ -54,6 +56,7 @@ export function EvaluationsPage() {
         years={year === null ? years : [year]}
         days={countDays(cries)}
       />
+      <CryTimeChart counts={countTimes(cries, year)} />
     </>
   )
 }
