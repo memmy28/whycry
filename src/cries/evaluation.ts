@@ -1,0 +1,32 @@
+import type { CryMonth } from './overview'
+
+export interface Evaluation {
+  total: number
+  /** Months with the most cries, 0 is January. Several if they are tied, none without cries. */
+  most: number[]
+  /** Months with the fewest cries, which can be none at all. */
+  least: number[]
+}
+
+/**
+ * Adds up the cries per calendar month, in one year or in all years together (`null`).
+ * Only knows the months it is given, see `getMonths`: from the first cry until today.
+ */
+export function evaluate(months: CryMonth[], year: number | null): Evaluation {
+  const counts = new Map<number, number>()
+  for (const { key, cries } of months) {
+    if (year !== null && Number(key.slice(0, 4)) !== year) continue
+    const month = Number(key.slice(5)) - 1
+    counts.set(month, (counts.get(month) ?? 0) + cries.length)
+  }
+
+  const monthsWith = (count: number) =>
+    [...counts.keys()].filter((month) => counts.get(month) === count).sort((a, b) => a - b)
+  const highest = Math.max(0, ...counts.values())
+
+  return {
+    total: [...counts.values()].reduce((sum, count) => sum + count, 0),
+    most: highest > 0 ? monthsWith(highest) : [],
+    least: monthsWith(Math.min(...counts.values())),
+  }
+}

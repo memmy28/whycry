@@ -1,15 +1,32 @@
 import Typography from '@mui/material/Typography'
-import { ChartBarIcon } from '@phosphor-icons/react'
-import { DropMessage } from '../components/DropMessage'
+import dayjs from 'dayjs'
+import { useMemo, useState } from 'react'
+import { StatDrops } from '../components/StatDrops'
+import { YearMenu } from '../components/YearMenu'
+import { evaluate } from '../cries/evaluation'
+import { getMonths } from '../cries/overview'
+import { useUserData } from '../cries/UserDataContext'
 
 export function EvaluationsPage() {
+  const { cries } = useUserData()
+  const currentYear = dayjs().year()
+  const [year, setYear] = useState<number | null>(currentYear)
+
+  const months = useMemo(() => getMonths(cries), [cries])
+  // The current year can always be picked, the others only if they have cries
+  const years = [...new Set([currentYear, ...cries.map(({ date }) => Number(date.slice(0, 4)))])]
+    .sort((a, b) => b - a)
+
   return (
     <>
-      <Typography variant="h1">Cry-nalysis</Typography>
-      <DropMessage icon={ChartBarIcon} title="Coming soon...">
-        Soon you&apos;ll see here when, why and how much you cry. Until then, just keep logging your
-        cries.
-      </DropMessage>
+      <Typography
+        variant="h1"
+        sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.25 }}
+      >
+        Cry-nalysis
+        <YearMenu years={years} value={year} onChange={setYear} />
+      </Typography>
+      <StatDrops {...evaluate(months, year)} />
     </>
   )
 }
