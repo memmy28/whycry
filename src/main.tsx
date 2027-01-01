@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router'
 import { App } from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { AppThemeProvider } from './components/AppThemeProvider'
+import { UpdateDialog } from './components/UpdateDialog'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -16,6 +17,7 @@ createRoot(document.getElementById('root')!).render(
           <App />
         </BrowserRouter>
       </AuthProvider>
+      <UpdateDialog />
     </AppThemeProvider>
   </StrictMode>,
 )
