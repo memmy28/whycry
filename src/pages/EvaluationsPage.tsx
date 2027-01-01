@@ -6,7 +6,7 @@ export function EvaluationsPage() {
   return (
     <>
       <Typography variant="h1">Evaluations</Typography>
-      <DropMessage icon={ChartBarIcon} title="Your tears will tell a story">
+      <DropMessage icon={ChartBarIcon} title="Coming soon...">
         Soon you&apos;ll see here when, why and how much you cry. Until then, just keep logging your
         cries.
       </DropMessage>
