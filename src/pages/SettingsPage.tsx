@@ -22,7 +22,7 @@ export function SettingsPage() {
         <TimeSettings />
         <section aria-labelledby="evaluation-settings">
           <Typography variant="h2" id="evaluation-settings" gutterBottom>
-            Evaluations
+            Cry-nalysis
           </Typography>
           <Typography>Evaluation settings will be added soon.</Typography>
         </section>
