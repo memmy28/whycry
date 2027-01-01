@@ -87,8 +87,11 @@ export function OverviewPage() {
               flexWrap: 'wrap',
               columnGap: '2px',
               rowGap: 0.5,
-              // Stretch the pills so that each line is as wide as the cards
-              '& > button, & > button > :first-of-type': { flexGrow: 1 },
+              // Stretch the pills so that each line is as wide as the cards, except for the reset button
+              '& > button:not([aria-label="Reset filters"])': {
+                flexGrow: 1,
+                '& > :first-of-type': { flexGrow: 1 },
+              },
             }}
           >
             <FilterMenu

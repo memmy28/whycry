@@ -1,6 +1,7 @@
 import ButtonBase from '@mui/material/ButtonBase'
+import { XIcon } from '@phosphor-icons/react'
 import { CRY_LEVELS, type Cry } from '../cries/cry'
-import type { CryFilters } from '../cries/overview'
+import { hasFilters, NO_FILTERS, type CryFilters } from '../cries/overview'
 import { FilterMenu } from './FilterMenu'
 import { Pill } from './Pill'
 
@@ -11,7 +12,10 @@ interface CryFilterPillsProps {
   onChange: (changes: Partial<CryFilters>) => void
 }
 
-/** The filters that decide which cries are shown, to be placed in a row. */
+/**
+ * The filters that decide which cries are shown, to be placed at the end of a row. The last
+ * button resets all filters of the row.
+ */
 export function CryFilterPills({ cries, filters, onChange }: CryFilterPillsProps) {
   const reasonOptions = [...new Set(cries.flatMap(({ reasons }) => reasons))]
     .sort((a, b) => a.localeCompare(b))
@@ -38,6 +42,17 @@ export function CryFilterPills({ cries, filters, onChange }: CryFilterPillsProps
       >
         <Pill filled={filters.excludeHappy}>Exclude Happy-Cries</Pill>
       </ButtonBase>
+      {hasFilters(filters) && (
+        <ButtonBase
+          aria-label="Reset filters"
+          onClick={() => onChange(NO_FILTERS)}
+          sx={{ borderRadius: 999 }}
+        >
+          <Pill filled={false}>
+            <XIcon size={14} weight="bold" />
+          </Pill>
+        </ButtonBase>
+      )}
     </>
   )
 }
