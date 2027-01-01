@@ -7,6 +7,8 @@ const PAGE_HEIGHT = 841.89
 /** Narrow enough for two or three sections to fit on a page. */
 const CONTENT_WIDTH = 310
 const MARGIN_Y = 36
+/** The header may be wider than the content, up to the same margin at the sides. */
+const HEADER_WIDTH = PAGE_WIDTH - 2 * MARGIN_Y
 const GAP = 16
 /** Sharp enough for printing. */
 const PIXEL_RATIO = 4
@@ -25,7 +27,9 @@ function createBackground(color: string) {
 }
 
 interface PdfContent {
-  /** Placed below each other. None of them is split across pages. */
+  /** Placed at the top, across the whole page. */
+  header: HTMLElement
+  /** Placed below it and each other. None of them is split across pages. */
   blocks: HTMLElement[]
   /** Hex color of the pages. */
   background: string
@@ -33,7 +37,7 @@ interface PdfContent {
 }
 
 /** Takes a picture of each block as it looks on screen and downloads them as a PDF. */
-export async function downloadPdf({ blocks, background, fileName }: PdfContent) {
+export async function downloadPdf({ header, blocks, background, fileName }: PdfContent) {
   // Only loaded when needed, since most visits do not create a PDF
   const [{ getFontEmbedCSS, toCanvas }, { jsPDF }] = await Promise.all([
     import('html-to-image'),
@@ -45,9 +49,9 @@ export async function downloadPdf({ blocks, background, fileName }: PdfContent) 
   const paintPage = () => pdf.addImage(pageImage, 'JPEG', 0, 0, PAGE_WIDTH, PAGE_HEIGHT)
   paintPage()
 
-  const fontEmbedCSS = await getFontEmbedCSS(blocks[0])
+  const fontEmbedCSS = await getFontEmbedCSS(header)
   let y = MARGIN_Y
-  for (const block of blocks) {
+  for (const block of [header, ...blocks]) {
     const canvas = await toCanvas(block, {
       backgroundColor: background,
       fontEmbedCSS,
@@ -59,7 +63,8 @@ export async function downloadPdf({ blocks, background, fileName }: PdfContent) 
 
     // A block that is higher than a page gets smaller
     const maxHeight = PAGE_HEIGHT - 2 * MARGIN_Y
-    const scale = Math.min(CONTENT_WIDTH / canvas.width, maxHeight / canvas.height)
+    const maxWidth = block === header ? HEADER_WIDTH : CONTENT_WIDTH
+    const scale = Math.min(maxWidth / canvas.width, maxHeight / canvas.height)
     const width = canvas.width * scale
     const height = canvas.height * scale
 

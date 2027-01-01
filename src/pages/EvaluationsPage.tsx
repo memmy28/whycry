@@ -102,7 +102,8 @@ export function EvaluationsPage() {
     setPdfStatus('busy')
     try {
       await downloadPdf({
-        blocks: [pdfHeaderRef.current!, ...(contentRef.current!.children as Iterable<HTMLElement>)],
+        header: pdfHeaderRef.current!,
+        blocks: [...(contentRef.current!.children as Iterable<HTMLElement>)],
         background,
         fileName: `${pdfTitle}.pdf`,
       })
